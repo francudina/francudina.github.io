@@ -388,7 +388,8 @@ if (photoTemplate && lampVariants.length) {
     hint.textContent = 'Crossed colours need a different base or shade.';
     picker.append(hint);
   });
-  chooseVariant(currentVariant);
+  updateSwatches();
+  updateNotificationList();
 }
 
 const seeAllButton = $('#seeAllColours');

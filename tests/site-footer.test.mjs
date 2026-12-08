@@ -23,7 +23,7 @@ test('all content pages contain the identical shared footer and load its common 
       assert(html.includes(footerMarkup),path.pathname);
       assert(html.includes(headerMarkup),`Header differs: ${path.pathname}`);
       assert.equal((html.match(/<header\b/g)||[]).length,1,path.pathname);
-      assert(html.includes('/assets/site.css?v=20261208-list-sync-85'),path.pathname);
+      assert(html.includes('/assets/site.css?v=20261208-performance-97'),path.pathname);
       assert(html.includes('/assets/site.mjs?v=20261208-list-sync-85'),path.pathname);
       count++;
     }
