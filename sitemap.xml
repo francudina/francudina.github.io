@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://nioquant.com/</loc>
+    <lastmod>2026-12-08</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -37,12 +38,14 @@
   </url>
   <url>
     <loc>https://nioquant.com/design/</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://nioquant.com/stands/</loc>
   </url>
   <url>
     <loc>https://nioquant.com/contact/</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://nioquant.com/scanplan/</loc>

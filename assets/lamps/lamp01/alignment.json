@@ -1,0 +1,168 @@
+{
+  "brown-beige": {
+    "1": {
+      "source": "1.jpg",
+      "method": "user-edited-original",
+      "width": 3887,
+      "height": 4859
+    },
+    "2": {
+      "source": "2.jpg",
+      "method": "user-edited-original",
+      "width": 3956,
+      "height": 4946
+    },
+    "3": {
+      "source": "3.jpg",
+      "method": "user-edited-original",
+      "width": 3610,
+      "height": 4512
+    }
+  },
+  "brown-white": {
+    "1": {
+      "source": "1.jpg",
+      "method": "user-edited-original",
+      "width": 3233,
+      "height": 4041
+    },
+    "2": {
+      "source": "2.jpg",
+      "method": "user-edited-original",
+      "width": 3935,
+      "height": 4919
+    },
+    "3": {
+      "source": "3.jpg",
+      "method": "user-edited-original",
+      "width": 3791,
+      "height": 4739
+    }
+  },
+  "matcha-beige": {
+    "1": {
+      "source": "1.jpg",
+      "method": "user-edited-original",
+      "width": 3705,
+      "height": 4631
+    },
+    "2": {
+      "source": "2.jpg",
+      "method": "user-edited-original",
+      "width": 3747,
+      "height": 4684
+    },
+    "3": {
+      "source": "3.jpg",
+      "method": "user-edited-original",
+      "width": 3827,
+      "height": 4784
+    },
+    "4": {
+      "source": "4.jpg",
+      "method": "user-edited-original",
+      "width": 5584,
+      "height": 3723
+    }
+  },
+  "matcha-yellow": {
+    "1": {
+      "source": "1.jpg",
+      "method": "user-edited-original",
+      "width": 3154,
+      "height": 3943
+    },
+    "2": {
+      "source": "2.jpg",
+      "method": "user-edited-original",
+      "width": 3901,
+      "height": 4877
+    },
+    "3": {
+      "source": "3.jpg",
+      "method": "user-edited-original",
+      "width": 3635,
+      "height": 4544
+    }
+  },
+  "olive-white": {
+    "1": {
+      "source": "1.jpg",
+      "method": "user-edited-original",
+      "width": 3377,
+      "height": 4222
+    },
+    "2": {
+      "source": "2.jpg",
+      "method": "user-edited-original",
+      "width": 4000,
+      "height": 5000
+    },
+    "3": {
+      "source": "3.jpg",
+      "method": "user-edited-original",
+      "width": 3728,
+      "height": 4660
+    }
+  },
+  "white-beige": {
+    "1": {
+      "source": "1.jpg",
+      "method": "user-edited-original",
+      "width": 3306,
+      "height": 4132
+    },
+    "2": {
+      "source": "2.jpg",
+      "method": "user-edited-original",
+      "width": 4000,
+      "height": 5000
+    },
+    "3": {
+      "source": "3.jpg",
+      "method": "user-edited-original",
+      "width": 3802,
+      "height": 4753
+    }
+  },
+  "white-yellow": {
+    "1": {
+      "source": "1.jpg",
+      "method": "user-edited-original",
+      "width": 3144,
+      "height": 3930
+    },
+    "2": {
+      "source": "2.jpg",
+      "method": "user-edited-original",
+      "width": 3996,
+      "height": 4995
+    },
+    "3": {
+      "source": "3.jpg",
+      "method": "user-edited-original",
+      "width": 3630,
+      "height": 4538
+    }
+  },
+  "matcha-white": {
+    "1": {
+      "source": "1.jpg",
+      "method": "user-edited-original",
+      "width": 3956,
+      "height": 4945
+    },
+    "2": {
+      "source": "2.jpg",
+      "method": "user-edited-original",
+      "width": 3824,
+      "height": 4780
+    },
+    "3": {
+      "source": "3.jpg",
+      "method": "user-edited-original",
+      "width": 3821,
+      "height": 4777
+    }
+  }
+}

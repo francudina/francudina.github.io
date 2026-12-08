@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script type="module" src="/assets/analytics.mjs?v=20261005-home"></script>
+    <script type="module" src="/assets/analytics.mjs?v=20261208-lamp-events-90"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#FAF8F3" id="themeColor">
@@ -36,69 +36,21 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20261004-footer">
+<link rel="stylesheet" href="/assets/site.css?v=20261208-list-sync-85">
     <link rel="stylesheet" href="/assets/app-pages.css">
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
 </head>
 <body class="app-detail garmin-app">
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="nav">
-      <div class="container nav-inner">
-        <a href="/" class="nav-logo" aria-label="nioquant home">
-          <img src="/assets/nioquant-logo.svg" width="31" height="31" alt="">
-          nioquant
-        </a>
-        <div class="nav-right">
-          <nav aria-label="Main navigation">
-            <ul class="nav-links" id="navLinks">
-              <li>
-                <a href="/software/" aria-current="page">
-                  Software
-                </a>
-              </li>
-              <li>
-                <a href="/design/">
-                  3D design
-                </a>
-              </li>
-              <li>
-                <a href="/#about">
-                  About
-                </a>
-              </li>
-              <li>
-                <a href="/contact/">
-                  Contact
-                </a>
-              </li>
-            </ul>
-          </nav>
-          <div class="nav-tools">
-            <a href="/contact/" class="list-link" aria-label="Review your inquiry list">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01"/>
-              </svg>
-              <span class="list-label">
-                Your list
-              </span>
-              <span class="list-count" data-list-count>
-                0
-              </span>
-            </a>
-            <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle colour theme">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <path d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z"/>
-              </svg>
-            </button>
-            <button class="icon-button nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navLinks">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <path d="M4 7h16M4 12h16M4 17h16"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
-    </header>
+<header class="nav" data-site-header><div class="container nav-inner">
+<a href="/" class="nav-logo" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="31" height="31" alt="">nioquant</a>
+<div class="nav-right"><nav aria-label="Main navigation"><ul class="nav-links" id="navLinks">
+<li><a href="/#lamp">The Lamp</a></li><li><a href="/design/">Custom Design</a></li><li><a href="/software/">Software</a></li><li><a href="/contact/">Contact</a></li>
+</ul></nav><div class="nav-tools">
+<a href="/contact/" class="list-link" aria-label="Review your inquiry list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01"/></svg><span class="list-label">Your List</span><span class="list-count" data-list-count>0</span></a>
+<button class="icon-button" id="themeToggle" type="button" aria-label="Toggle colour theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z"/></svg></button>
+<button class="icon-button nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navLinks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></div></div></header>
 <main id="main"><section class="app-intro container"><div class="breadcrumb"><a href="/">Studio</a><span>/</span><a href="/software/">Software</a><span>/</span><span>RacketScore</span></div><div class="page-header">
         <div class="page-header-text">
             <div class="label">Product</div>
@@ -805,44 +757,31 @@ docker compose up -d</div>
         </details>
     </div>
 </div></main>
-<footer class="footer">
-      <div class="container">
-        <div class="footer-top">
-          <div class="footer-identity">
-            <a href="/" class="footer-brand">
-              <img src="/assets/nioquant-logo.svg" width="24" height="24" alt="">
-              <span>nioquant</span>
-            </a>
-            <p class="footer-tagline">Digital tools. Tangible ideas.</p>
-          </div>
-          <div class="footer-links">
-            <a href="/software/">
-              Software
-            </a>
-            <a href="/design/">
-              3D design
-            </a>
-            <a href="/contact/">
-              Contact
-            </a>
-            <a href="https://instagram.com/nioquant" target="_blank" rel="noopener noreferrer">
-              Instagram ↗
-            </a>
-            <a href="https://github.com/francudina" target="_blank" rel="noopener noreferrer">
-              GitHub ↗
-            </a>
-          </div>
-        </div>
-        <div class="footer-legal">
-          <p>© 2026 nioquant</p>
-          <div class="footer-legal-links">
-            <a href="/legal/">Company details</a>
-            <a href="/contact/privacy-policy.html">Contact privacy</a>
-            <a href="/racketscore/privacy-policy.html">App privacy</a>
-          </div>
-        </div>
+<footer class="footer" data-site-footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-identity">
+        <a href="/" class="footer-brand" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="26" height="26" alt=""><span>nioquant</span></a>
+        <p class="footer-tagline">Thoughtful objects. A softer everyday.</p>
       </div>
-    </footer>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="/#lamp">The Lamp</a>
+        <a href="/design/">Custom Design</a>
+        <a href="/software/">Software</a>
+        <a href="/contact/">Contact</a>
+        <a href="https://instagram.com/nioquant" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+      </nav>
+    </div>
+    <div class="footer-legal">
+      <p>© 2026 nioquant · Zagreb, Croatia</p>
+      <div class="footer-legal-links">
+        <a href="/legal/">Company Details</a>
+        <a href="/contact/privacy-policy.html">Contact &amp; Launch Privacy</a>
+        <a href="/racketscore/privacy-policy.html">App Privacy</a>
+      </div>
+    </div>
+  </div>
+</footer>
 <button class="back-to-top" id="backToTop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 12 6-6 6 6M12 6v14"/></svg></button>
 <script>
     // App stats
@@ -880,7 +819,7 @@ docker compose up -d</div>
 
 </script>
 
-<script type="module" src="/assets/site.mjs?v=20261005-home"></script>
+<script type="module" src="/assets/site.mjs?v=20261208-list-sync-85"></script>
 <script src="/assets/app-details.js" defer></script>
 </body>
 </html>

@@ -104,12 +104,12 @@ test('analytics emits canonical public items and strips private payloads and URL
     name:'Private Person', email:'private@example.com', message:'Private message',
     turnstileToken:'secret', requestId:'secret', error:'Private provider response',
     destination:'mailto:private@example.com', http_status:NaN,
-    items:[{ id:'form-vase', license:'commercial', item_name:'Private Person', price:99 }, { id:'model-sprint' }, { id:'unknown' }],
+    items:[{ id:'lamp-01', license:'commercial', item_name:'Private Person', price:99 }, { id:'model-sprint' }, { id:'unknown' }],
     page_location:'https://nioquant.com/contact/?email=private@example.com#private',
     page_referrer:'https://example.com/?message=private'
   });
   assert.deepEqual(clean.items, [
-    { item_id:'form-vase', item_name:'Form / 01', item_category:'model', quantity:1, item_variant:'commercial' },
+    { item_id:'lamp-01', item_name:'Lamp 01', item_category:'product', quantity:1 },
     { item_id:'model-sprint', item_name:'Model sprint', item_category:'service', quantity:1 }
   ]);
   assert.equal(clean.page_location, 'https://nioquant.com/contact/');
@@ -123,7 +123,7 @@ test('analytics emits canonical public items and strips private payloads and URL
 test('inquiry lead requires confirmed delivery, counts once across retries, and retains submitted public choices', () => {
   const events = [];
   const tracker = createInquiryTracker((name, params) => events.push({ name, ...sanitizeEvent(name, params) }));
-  const selected = [{ id:'model-sprint' }, { id:'form-vase', license:'commercial' }];
+  const selected = [{ id:'model-sprint' }, { id:'lamp-01' }];
   tracker.start(selected); tracker.start(selected);
   tracker.completeFields(selected); tracker.completeFields(selected);
   tracker.attempt(selected); tracker.invalid('inquiryEmail'); tracker.invalid('inquiryEmail'); tracker.invalid('inquiryWebsite');
@@ -144,13 +144,14 @@ test('inquiry lead requires confirmed delivery, counts once across retries, and 
   const lead = events.find(event => event.name === 'generate_lead');
   assert.equal(lead.item_count, 2);
   assert.equal(lead.service_count, 1);
-  assert.equal(lead.concept_count, 1);
-  assert.equal(lead.items[1].item_variant, 'commercial');
+  assert.equal(lead.concept_count, 0);
+  assert.equal(lead.product_count, 1);
+  assert.equal(lead.items[1].item_variant, undefined);
   const itemLeads = events.filter(event => event.name === 'inquiry_item_lead');
   assert.equal(itemLeads.length, 2);
-  assert.equal(itemLeads[1].catalog_item_id, 'form-vase');
-  assert.equal(itemLeads[1].catalog_item_kind, 'model');
-  assert.equal(itemLeads[1].license_type, 'commercial');
+  assert.equal(itemLeads[1].catalog_item_id, 'lamp-01');
+  assert.equal(itemLeads[1].catalog_item_kind, 'product');
+  assert.equal(itemLeads[1].license_type, undefined);
 });
 
 test('unfinished forms record their stage, while untouched forms do not count as abandoned', () => {
@@ -160,6 +161,25 @@ test('unfinished forms record their stage, while untouched forms do not count as
   assert.equal(events.length, 0);
   tracker.start([]); tracker.failed('verification_load'); tracker.abandon([]);
   assert.equal(events.at(-1).form_stage, 'send_error');
+});
+
+test('launch leads are distinct from custom inquiries and never carry private form contents', () => {
+  const events = [];
+  const tracker = createInquiryTracker((name, params) => events.push({ name, ...sanitizeEvent(name, params) }), { formId:'launch', location:'launch_form', method:'launch_notification' });
+  const selected = [{ id:'lamp-01' }];
+  tracker.start(selected);
+  tracker.confirmed(selected, { ok:false }, { ok:true });
+  assert.equal(events.filter(event => event.name === 'generate_lead').length, 0);
+  tracker.confirmed(selected, { ok:true }, { ok:true });
+  tracker.confirmed(selected, { ok:true }, { ok:true });
+  const leads = events.filter(event => event.name === 'generate_lead');
+  assert.equal(leads.length, 1);
+  assert.equal(leads[0].form_id, 'launch');
+  assert.equal(leads[0].method, 'launch_notification');
+  assert.equal(leads[0].product_count, 1);
+  assert.equal(leads[0].service_count, 0);
+  const clean = sanitizeEvent('light_compare', { position:30, message:'private', email:'private@example.com', turnstileToken:'secret' });
+  assert.deepEqual(clean, { position:30 });
 });
 
 test('all 24 content pages use one bootstrap, no old click handlers or duplicate loaders; redirects stay untracked', async () => {
@@ -241,4 +261,18 @@ test('every migrated app link and actual overview download maps to its intended 
   const downloads = [...overview.matchAll(/href="(https:\/\/apps\.garmin\.com\/apps\/[^\"]*)"/g)];
   assert.equal(downloads.length, 10);
   for (const [, href] of downloads) assert.equal(classifyLink({ href, placement:'app_card' }, base).name, 'app_download');
+});
+
+test('lamp events use canonical colours and exclude unknown variants and private fields', () => {
+  const event = sanitizeEvent('lamp_notification_toggle', {variant_id:'matcha-white',base_colour:'forged',shade_colour:'forged',state:'added',link_location:'colour_overview',item_count:2,email:'private@example.com',message:'private'});
+  assert.equal(event.base_colour, 'matcha');
+  assert.equal(event.shade_colour, 'white');
+  assert.equal(event.link_location, 'colour_overview');
+  assert.equal(event.item_count, 2);
+  assert.equal(event.email, undefined);
+  assert.equal(event.message, undefined);
+  const unknown = sanitizeEvent('lamp_colour_select', {variant_id:'unknown',previous_variant_id:'unknown',selected_colour:'unknown',colour_part:'unknown'});
+  assert.equal(unknown.variant_id, undefined);
+  assert.equal(unknown.selected_colour, undefined);
+  for (const name of ['lamp_overview_toggle','lamp_notify_click','lamp_notification_clear']) assert(sanitizeEvent(name, {state:'open'}));
 });

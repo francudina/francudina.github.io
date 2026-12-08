@@ -1,3 +1,5 @@
+import { normalizeLampNotifications, lampNotificationLines } from '../assets/lamp-notification-store.mjs';
+import { lampVariants } from '../assets/lamp-variants.mjs';
 import { catalog, normalizeSelection, selectionLines } from '../assets/catalog.mjs';
 
 const MAX_BYTES = 24000;
@@ -26,22 +28,47 @@ export class DailyIpLimiter {
 
 export function validateInquiry(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid inquiry.');
-  const { name, email, message, requestId } = data;
-  if (typeof name !== 'string' || !name.trim() || name.trim().length > 100 || /[\r\n\u0000-\u001f]/.test(name)) throw new Error('Please provide a valid name.');
+  const type = data.type === undefined ? 'inquiry' : data.type;
+  if (!['inquiry', 'launch-notification'].includes(type)) throw new Error('Invalid inquiry type.');
+  const launch = type === 'launch-notification';
+  const { email, requestId } = data;
+  const name = launch ? '' : data.name;
+  const message = launch && data.message === undefined ? '' : data.message;
+  if (!launch && (typeof name !== 'string' || !name.trim() || name.trim().length > 100 || /[\r\n\u0000-\u001f]/.test(name))) throw new Error('Please provide a valid name.');
   if (typeof email !== 'string' || email.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) throw new Error('Please provide a valid email.');
-  if (typeof message !== 'string' || !message.trim() || message.length > 5000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(message)) throw new Error('Please provide a message of up to 5000 characters.');
+  if (typeof message !== 'string' || (!launch && !message.trim()) || message.length > 5000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(message)) throw new Error('Please provide a message of up to 5000 characters.');
   if (data.consent !== true) throw new Error('Please confirm the contact privacy notice.');
   if (typeof requestId !== 'string' || !UUID.test(requestId)) throw new Error('Invalid inquiry reference.');
   if (!Array.isArray(data.selection) || data.selection.length > catalog.length) throw new Error('Invalid inquiry list.');
   const selected = normalizeSelection(data.selection);
   // Reject unknown IDs, invalid licences and duplicates; never silently change a submitted list.
   if (selected.length !== data.selection.length) throw new Error('Please refresh your inquiry list.');
-  return { name: name.trim(), email: email.trim(), message: message.trim(), selection: selected, requestId };
+  if (launch && (selected.length !== 1 || catalog.find(item => item.id === selected[0].id)?.kind !== 'product')) throw new Error('Please select a lamp for the launch notification.');
+  let variants;
+  if (launch) {
+    variants = data.variants === undefined ? [data.variant ?? 'matcha-beige'] : data.variants;
+    if (!Array.isArray(variants) || !variants.length || variants.length > lampVariants.length || new Set(variants).size !== variants.length || variants.some(id => typeof id !== 'string' || !lampVariants.some(v => v.id === id))) {
+      throw new Error('Please select an available lamp colour combination.');
+    }
+  }
+  const notificationVariants = launch ? [] : (data.notificationVariants ?? []);
+  if (!Array.isArray(notificationVariants) || notificationVariants.length > lampVariants.length || normalizeLampNotifications(notificationVariants).length !== notificationVariants.length) throw new Error('Please refresh your lamp notification list.');
+  return { type, variant: variants?.[0], variants, notificationVariants, name: name.trim(), email: email.trim(), message: message.trim(), selection: selected, requestId };
 }
 
 export function buildEmail(inquiry, sender) {
   // Only this server-side catalog supplies names, scopes and licence descriptions.
-  const selected = selectionLines(inquiry.selection) || 'General inquiry: no items selected.';
+  const selected = [selectionLines(inquiry.selection), lampNotificationLines(inquiry.notificationVariants)].filter(Boolean).join('\n\n') || 'General inquiry: no items selected.';
+  if (inquiry.type === 'launch-notification') {
+    const variants = (inquiry.variants || [inquiry.variant || 'matcha-beige']).map(id => lampVariants.find(v => v.id === id));
+    const colourSummary = variants.map(v => `Colour combination: ${v.label}`).join('\n');
+    const lamp = catalog.find(item => item.id === inquiry.selection[0].id);
+    return {
+      from: sender, to: ['info@nioquant.com'], reply_to: inquiry.email,
+      subject: `nioquant launch notification: ${lamp.name}`,
+      text: `Launch notification request\nLamp: ${lamp.name}\n${colourSummary}\nEmail: ${inquiry.email}\n\nMessage: ${inquiry.message || '(No message provided)'}\n\n--- Selected items · appended automatically ---\n${selected}\n\nThe visitor has asked to be emailed when this lamp launches. This is not an order or a general newsletter subscription.`
+    };
+  }
   return {
     from: sender,
     to: ['info@nioquant.com'],

@@ -1,4 +1,4 @@
-import { catalog } from './catalog.mjs?v=20261004-lab';
+import { catalog } from './catalog.mjs?v=20261208-lamps';
 
 function track(name, params) {
   if (window.nioquantAnalytics) window.nioquantAnalytics.track(name, params);

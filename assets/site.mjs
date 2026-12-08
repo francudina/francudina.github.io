@@ -1,6 +1,14 @@
-import { catalog, licenses, storageKey, normalizeSelection, selectionLines } from './catalog.mjs?v=20261004-lab';
-import { selectionMetrics, createInquiryTracker } from './inquiry-analytics.mjs?v=20261004-lab';
+import { lampVariants } from './lamp-variants.mjs?v=20261208-list-sync-85';
+import { loadLampNotifications, saveLampNotifications, onLampNotificationsChange, lampNotificationLines } from './lamp-notification-store.mjs?v=20261208-list-sync-85';
+import { mountSiteHeader } from './site-header.mjs?v=20261208-nav-trim-81';
+import { mountSiteFooter } from './site-footer.mjs?v=20261208-nav-trim-81';
+import { catalog, storageKey, normalizeSelection, selectionLines } from './catalog.mjs?v=20261208-lamps';
+import { selectionMetrics, createInquiryTracker } from './inquiry-analytics.mjs?v=20261208-lamps';
+import { createInquirySender, loadTurnstile } from './mail-client.mjs?v=20261208-lamps';
 import * as siteConfig from './site-config.mjs';
+
+mountSiteHeader();
+mountSiteFooter();
 
 // Older cached configuration files may predate optional spam-protection settings.
 // Keep list controls working while those files refresh independently.
@@ -11,9 +19,9 @@ const $$ = selector => [...document.querySelectorAll(selector)];
 const plus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const cross = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>';
 let selection = [];
+let lampNotificationIds = loadLampNotifications() || [];
 let storageWorks = true;
 let toastTimer;
-let dialogItem;
 let busy = false;
 
 try { selection = normalizeSelection(JSON.parse(localStorage.getItem(storageKey) || '[]')); } catch { selection = []; }
@@ -33,10 +41,10 @@ function itemParams(value, source) {
   const laboratory = item?.collection === 'laboratory_stands';
   const labSection = { laboratory_home:'lab-work', laboratory_hero:'lab-intro', laboratory_feature:'selected-work', laboratory_cta:'custom-fit' }[source] || 'lab-designs';
   return {
-    items:[value], catalog_item_id:value.id, catalog_item_kind:service ? 'service' : 'model',
+    items:[value], catalog_item_id:value.id, catalog_item_kind:item?.kind,
     license_type:value.license, link_location:source,
     section_id:source === 'contact_list' ? 'inquiry_list' : laboratory ? labSection : service ? 'packages' : 'collection',
-    item_list_id:laboratory ? 'laboratory_stands' : service ? 'modeling_packages' : 'design_concepts', item_count:selection.length
+    item_list_id:laboratory ? 'laboratory_stands' : service ? 'modeling_packages' : 'lamps', item_count:selection.length
   };
 }
 
@@ -66,27 +74,28 @@ catch {
   storageWorks = false;
   try { selection = normalizeSelection(JSON.parse(sessionStorage.getItem(storageKey) || '[]')); } catch { /* Memory only. */ }
 }
+// Retire old concept IDs without discarding valid custom-service selections.
+try {
+  const storage = storageWorks ? localStorage : sessionStorage;
+  const saved = storage.getItem(storageKey);
+  if (saved && saved !== JSON.stringify(selection)) storage.setItem(storageKey, JSON.stringify(selection));
+} catch { /* Keep the normalized in-memory list if storage cannot be updated. */ }
 
-function licenseFor(id) {
-  return document.querySelector(`[data-license-for="${id}"]`)?.value || 'personal';
-}
-
-function setSelection(id, license = 'personal', source = 'item_card') {
+function setSelection(id, source = 'item_card') {
   if (busy) return;
   const item = catalog.find(item => item.id === id);
   if (!item) return;
   const existing = selection.find(value => value.id === id);
-  if (existing && (item.kind === 'service' || existing.license === license)) {
+  if (existing) {
     selection = selection.filter(value => value.id !== id);
     announce(`${item.name} removed from your list.`);
   } else {
-    selection = normalizeSelection([...selection.filter(value => value.id !== id), { id, license }]);
+    selection = normalizeSelection([...selection.filter(value => value.id !== id), { id }]);
     announce(`${item.name} ${existing ? 'updated' : 'added to your list'}.`);
   }
   saveSelection();
   const chosen = selection.find(value => value.id === id);
   if (!chosen) track('remove_from_cart', itemParams(existing, source));
-  else if (existing) track('inquiry_license_change', itemParams(chosen, source));
   else track('add_to_cart', itemParams(chosen, source));
 }
 
@@ -102,23 +111,21 @@ function setButtonState(button, item, chosen) {
 }
 
 function renderSelection() {
+  const notificationChoices = [...lampNotificationIds].reverse().map(id => lampVariants.find(v => v.id === id)).filter(Boolean);
+  const totalCount = selection.length + notificationChoices.length;
   $$('[data-list-count]').forEach(element => {
-    element.textContent = selection.length;
-    element.closest('.list-link')?.setAttribute('aria-label', `Review your inquiry list, ${selection.length} selected ${selection.length === 1 ? 'item' : 'items'}`);
+    element.textContent = totalCount;
+    element.closest('.list-link')?.setAttribute('aria-label', `Review your inquiry list, ${totalCount} selected ${totalCount === 1 ? 'item' : 'items'}`);
   });
   $$('[data-add]').forEach(button => {
     const item = catalog.find(item => item.id === button.dataset.add);
     if (!item) return;
-    const chosen = selection.some(value => value.id === item.id && (item.kind === 'service' || value.license === licenseFor(item.id)));
+    const chosen = selection.some(value => value.id === item.id);
     setButtonState(button, item, chosen);
   });
   $$('[data-selection-for]').forEach(element => {
     element.hidden = !selection.some(value => value.id === element.dataset.selectionFor);
   });
-  if (dialogItem) {
-    const chosen = selection.some(value => value.id === dialogItem.id && value.license === $('#dialogLicense').value);
-    setButtonState($('#dialogAdd'), dialogItem, chosen);
-  }
   const list = $('#selectionItems');
   if (list) {
     list.replaceChildren();
@@ -133,11 +140,8 @@ function renderSelection() {
       const body = document.createElement('div'); body.className = 'selection-item-body';
       const name = document.createElement('strong'); name.textContent = item.name;
       const description = document.createElement('p');
-      description.textContent = item.kind === 'service' ? item.scope : `${licenses[selected.license].name} · interest in future files`;
+      description.textContent = item.kind === 'service' ? item.scope : 'Coming soon · interest in the lamp launch';
       body.append(name, description);
-      if (item.kind === 'model') {
-        const status = document.createElement('small'); status.textContent = 'Concept preview · not yet available'; body.append(status);
-      }
       const remove = document.createElement('button');
       remove.type = 'button'; remove.className = 'remove-button'; remove.innerHTML = cross;
       remove.setAttribute('aria-label', `Remove ${item.name}`); remove.disabled = busy;
@@ -152,11 +156,36 @@ function renderSelection() {
       });
       row.append(body, remove); list.append(row);
     }
-    $('#emptySelection').hidden = selection.length > 0;
-    $('#selectionTail').hidden = selection.length === 0;
+    for (const variant of notificationChoices) {
+      const row = document.createElement('li');
+      row.className = 'selection-item';
+      row.dataset.notificationVariant = variant.id;
+      const image = document.createElement('img');
+      image.src = `${variant.images[0]}?v=numbered-display-7`; image.alt = '';
+      const body = document.createElement('div'); body.className = 'selection-item-body';
+      const name = document.createElement('strong'); name.textContent = 'Lamp 01';
+      const description = document.createElement('p'); description.textContent = variant.label;
+      const intent = document.createElement('small'); intent.textContent = 'Launch notification';
+      const manage = document.createElement('a'); manage.href = '/#notify'; manage.textContent = 'Manage notifications →';
+      manage.className = 'selection-notification-link';
+      body.append(name, description, intent, manage);
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'remove-button'; remove.innerHTML = cross;
+      remove.setAttribute('aria-label', `Remove Lamp 01 — ${variant.label}`); remove.disabled = busy;
+      remove.addEventListener('click', () => {
+        const index = [...list.querySelectorAll('button')].indexOf(remove);
+        saveLampNotifications((loadLampNotifications() || []).filter(id => id !== variant.id));
+        announce('Lamp combination removed from your list.');
+        const next = list.querySelectorAll('button');
+        (next[Math.min(index, next.length - 1)] || $('#browseServices')).focus();
+      });
+      row.append(image, body, remove); list.append(row);
+    }
+    $('#emptySelection').hidden = totalCount > 0;
+    $('#selectionTail').hidden = totalCount === 0;
     const clearButton = $('#clearSelection');
     if (clearButton) {
-      clearButton.hidden = selection.length === 0;
+      clearButton.hidden = totalCount === 0;
       clearButton.disabled = busy;
     }
     $('#storageWarning').hidden = storageWorks;
@@ -170,32 +199,21 @@ function updateEmailPreview() {
   const name = $('#inquiryName').value.trim() || '[Your name]';
   const email = $('#inquiryEmail').value.trim() || '[Your email]';
   const message = $('#inquiryMessage').value.trim() || '[Your message]';
-  preview.textContent = `From: ${name} <${email}>\n\n${message}\n\n--- Selected items · appended automatically ---\n${selectionLines(selection) || 'General inquiry: no items selected.'}\n\nThis is a request for information or a quote, not a purchase.`;
+  const selectedDetails = [selectionLines(selection), lampNotificationLines(lampNotificationIds)].filter(Boolean).join('\n\n') || 'General inquiry: no items selected.';
+  preview.textContent = `From: ${name} <${email}>\n\n${message}\n\n--- Selected items · appended automatically ---\n${selectedDetails}\n\nThis is a request for information or a quote, not a purchase.`;
 }
 
-$$('[data-license-for]').forEach(select => {
-  const stored = selection.find(value => value.id === select.dataset.licenseFor);
-  if (stored) select.value = stored.license;
-  select.addEventListener('change', () => {
-    const existing = selection.find(value => value.id === select.dataset.licenseFor);
-    if (existing) {
-      existing.license = select.value;
-      saveSelection();
-      announce('Licence preference updated.');
-    } else renderSelection();
-    track('inquiry_license_change', itemParams({ id:select.dataset.licenseFor, license:select.value }, 'concept_card'));
-  });
-});
-$$('[data-add]').forEach(button => button.addEventListener('click', () => setSelection(button.dataset.add, licenseFor(button.dataset.add), button.dataset.inquirySource || (button.closest('.package-grid') ? 'package_card' : 'concept_card'))));
+$$('[data-add]').forEach(button => button.addEventListener('click', () => setSelection(button.dataset.add, button.dataset.inquirySource || (button.closest('.package-grid') ? 'package_card' : 'item_card'))));
 // A contact CTA keeps an existing choice selected instead of toggling it off.
 $$('[data-inquire]').forEach(link => link.addEventListener('click', () => {
   const id = link.dataset.inquire;
-  if (!selection.some(value => value.id === id)) setSelection(id, 'personal', link.dataset.inquirySource || 'laboratory_cta');
+  if (!selection.some(value => value.id === id)) setSelection(id, link.dataset.inquirySource || 'laboratory_cta');
 }));
 $('#clearSelection')?.addEventListener('click', () => {
-  if (busy || selection.length === 0) return;
+  if (busy || (selection.length === 0 && lampNotificationIds.length === 0)) return;
   const removed = selection;
   selection = [];
+  saveLampNotifications([]);
   saveSelection();
   track('remove_from_cart', { items:removed, item_count:0, link_location:'contact_list', method:'clear_all' });
   track('inquiry_list_clear', { ...selectionMetrics(removed), link_location:'contact_list' });
@@ -264,10 +282,6 @@ window.addEventListener('resize', repositionInquiryTooltip);
 window.addEventListener('storage', event => {
   if (event.key !== storageKey && event.key !== null) return;
   try { selection = normalizeSelection(JSON.parse(event.newValue || '[]')); } catch { selection = []; }
-  $$('[data-license-for]').forEach(select => {
-    const stored = selection.find(value => value.id === select.dataset.licenseFor);
-    if (stored) select.value = stored.license;
-  });
   renderSelection();
 });
 
@@ -278,10 +292,6 @@ window.addEventListener('pageshow', event => {
     const saved = storageWorks ? localStorage.getItem(storageKey) : sessionStorage.getItem(storageKey);
     selection = normalizeSelection(JSON.parse(saved || '[]'));
   } catch { /* Keep the in-memory list if storage is unavailable. */ }
-  $$('[data-license-for]').forEach(select => {
-    const selected = selection.find(value => value.id === select.dataset.licenseFor);
-    if (selected) select.value = selected.license;
-  });
   renderSelection();
 });
 
@@ -303,41 +313,13 @@ darkQuery.addEventListener('change', () => {
   let stored; try { stored = localStorage.getItem('theme'); } catch { /* Use system. */ }
   if (!stored) setTheme(darkQuery.matches ? 'dark' : 'light');
 });
-function closeMenu() { $('#navLinks').classList.remove('open'); $('#navToggle').setAttribute('aria-expanded', 'false'); }
+function closeMenu() { $('#navLinks')?.classList.remove('open'); $('#navToggle')?.setAttribute('aria-expanded', 'false'); }
 $('#navToggle')?.addEventListener('click', () => {
   const open = $('#navLinks').classList.toggle('open');
   $('#navToggle').setAttribute('aria-expanded', String(open));
 });
 $$('#navLinks a').forEach(link => link.addEventListener('click', closeMenu));
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
-
-// Concept details stay in a dialog; they are previews, not fictional sale pages.
-$$('[data-view-model]').forEach(button => button.addEventListener('click', () => {
-  dialogItem = catalog.find(item => item.id === button.dataset.viewModel);
-  $('#dialogImage').src = dialogItem.image;
-  $('#dialogImage').alt = `${dialogItem.subtitle} concept render`;
-  $('#dialogTitle').textContent = dialogItem.name;
-  $('#dialogSubtitle').textContent = dialogItem.subtitle;
-  $('#dialogDescription').textContent = dialogItem.description;
-  $('#dialogLicense').value = licenseFor(dialogItem.id);
-  renderSelection();
-  $('#modelDialog').showModal();
-  track('view_item', itemParams({ id:dialogItem.id, license:$('#dialogLicense').value }, 'concept_card'));
-}));
-$('#dialogClose')?.addEventListener('click', () => $('#modelDialog').close());
-$('#modelDialog')?.addEventListener('click', event => { if (event.target === $('#modelDialog')) $('#modelDialog').close(); });
-$('#modelDialog')?.addEventListener('close', () => {
-  if (dialogItem) track('model_preview_close', { catalog_item_id:dialogItem.id, link_location:'model_dialog' });
-  dialogItem = null;
-});
-$('#dialogLicense')?.addEventListener('change', () => {
-  const select = document.querySelector(`[data-license-for="${dialogItem.id}"]`);
-  select.value = $('#dialogLicense').value;
-  const existing = selection.find(value => value.id === dialogItem.id);
-  if (existing) { existing.license = select.value; saveSelection(); } else renderSelection();
-  track('inquiry_license_change', itemParams({ id:dialogItem.id, license:select.value }, 'model_dialog'));
-});
-$('#dialogAdd')?.addEventListener('click', () => { setSelection(dialogItem.id, $('#dialogLicense').value, 'model_dialog'); });
 
 const form = $('#inquiryForm');
 if (form) {
@@ -358,8 +340,7 @@ if (form) {
   form.addEventListener('input', trackFormProgress);
   form.addEventListener('change', trackFormProgress);
   window.addEventListener('pagehide', () => analytics.abandon(selection));
-  let requestId = null;
-  let lastPayload = '';
+  const send = createInquirySender(inquiryEndpoint);
   let completed = false;
   let turnstileWidgetId = null;
   const endpointReady = (() => {
@@ -374,18 +355,14 @@ if (form) {
   $('#submitInquiry').disabled = !sendingReady;
   $('#setupNote').hidden = sendingReady;
   if (turnstileSiteKey) {
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.async = true;
-    script.onload = () => {
-      turnstileWidgetId = window.turnstile.render('#turnstile', {
+    loadTurnstile().then(api => {
+      turnstileWidgetId = api.render('#turnstile', {
         sitekey: turnstileSiteKey,
         action: 'contact',
+        size: $('#turnstile').clientWidth < 300 ? 'compact' : 'normal',
         theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
       });
-    };
-    script.onerror = () => { $('#submitInquiry').disabled = true; $('#setupNote').hidden = false; analytics.failed('verification_load'); };
-    document.head.append(script);
+    }).catch(() => { $('#submitInquiry').disabled = true; $('#setupNote').hidden = false; analytics.failed('verification_load'); });
   }
   $$('[data-preview-field]').forEach(field => field.addEventListener('input', () => {
     field.setCustomValidity('');
@@ -409,13 +386,12 @@ if (form) {
       return;
     }
     const selectedAtSend = selection.map(value => ({ ...value }));
+    const notificationsAtSend = [...lampNotificationIds];
     const payload = {
       name: $('#inquiryName').value.trim(), email: $('#inquiryEmail').value.trim(),
-      message: $('#inquiryMessage').value.trim(), selection: selectedAtSend,
-      consent: $('#inquiryConsent').checked, website: $('#inquiryWebsite').value, turnstileToken
+      message: $('#inquiryMessage').value.trim(), selection: selectedAtSend, notificationVariants:notificationsAtSend,
+      consent: $('#inquiryConsent').checked, website: $('#inquiryWebsite').value
     };
-    const serialized = JSON.stringify(payload);
-    if (serialized !== lastPayload) { requestId = crypto.randomUUID(); lastPayload = serialized; }
     busy = true;
     const status = $('#formStatus');
     status.textContent = 'Sending your inquiry…'; status.dataset.kind = '';
@@ -424,27 +400,19 @@ if (form) {
     form.querySelector('fieldset').disabled = true;
     renderSelection();
     analytics.sending(selectedAtSend);
-    let failureType = 'network';
-    let httpStatus = 0;
     try {
-      const response = await fetch(inquiryEndpoint, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...payload, requestId }), signal: AbortSignal.timeout(20000)
-      });
-      httpStatus = response.status;
-      failureType = response.ok ? 'invalid_response' : response.status === 429 ? 'rate_limit' : response.status === 400 ? 'validation' : response.status === 403 ? 'verification' : 'server';
-      const result = await response.json();
-      if (!response.ok || result.ok !== true) throw new Error(result.error || 'Your inquiry could not be sent. Please try again.');
+      const { response, result } = await send(payload, turnstileToken);
       completed = true;
       analytics.confirmed(selectedAtSend, response, result);
       // Remove only the exact submitted choices; retain later changes made in another tab.
       selection = selection.filter(value => !selectedAtSend.some(sent => sent.id === value.id && sent.license === value.license));
+      saveLampNotifications((loadLampNotifications() || []).filter(id => !notificationsAtSend.includes(id)));
       busy = false; saveSelection();
       form.hidden = true;
       $('#successPanel').hidden = false;
       $('#successTitle').focus();
     } catch (error) {
-      analytics.failed(error.name === 'TimeoutError' ? 'timeout' : failureType, httpStatus);
+      analytics.failed(error.failureType || 'network', error.status || 0);
       status.dataset.kind = 'error';
       status.textContent = error.name === 'TimeoutError'
         ? 'Sending took too long. Your list and message are still here. Retry to check this same inquiry.'
@@ -458,6 +426,11 @@ if (form) {
     }
   });
 }
+
+onLampNotificationsChange(ids => {
+  lampNotificationIds = ids;
+  renderSelection();
+});
 
 renderSelection();
 

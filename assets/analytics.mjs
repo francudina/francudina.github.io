@@ -1,4 +1,5 @@
-import { catalog, normalizeSelection, storageKey } from './catalog.mjs?v=20261004-lab';
+import { lampVariants } from './lamp-variants.mjs';
+import { catalog, normalizeSelection, storageKey } from './catalog.mjs?v=20261208-lamps';
 
 export const measurementId = 'G-4W5N770LK6';
 export const apps = {
@@ -22,14 +23,14 @@ const events = new Set([
   'section_navigation', 'section_anchor_copy', 'content_toggle', 'copy_code', 'theme_change',
   'menu_toggle', 'preview_playback', 'button_click', 'inquiry_form_start', 'inquiry_form_complete',
   'inquiry_form_abandon', 'inquiry_submit_attempt', 'inquiry_validation_error', 'inquiry_submit_blocked',
-  'inquiry_send_started', 'inquiry_send_error', 'generate_lead', 'inquiry_item_lead'
+  'inquiry_send_started', 'inquiry_send_error', 'generate_lead', 'inquiry_item_lead', 'light_compare', 'lamp_gallery', 'lamp_colour_select', 'lamp_notification_toggle', 'lamp_notification_clear', 'lamp_overview_toggle', 'lamp_notify_click'
 ]);
 const stringKeys = new Set([
   'page_type', 'page_path', 'app_id', 'catalog_item_id', 'catalog_item_kind', 'item_category', 'license_type', 'link_location',
   'section_id', 'destination', 'legacy_event', 'control_id', 'content_id', 'content_type', 'state',
-  'method', 'form_id', 'field_id', 'reason', 'error_type', 'item_list_id', 'item_list_name', 'form_stage'
+  'colour_part', 'selected_colour', 'variant_id', 'previous_variant_id', 'base_colour', 'shade_colour', 'method', 'form_id', 'field_id', 'reason', 'error_type', 'item_list_id', 'item_list_name', 'form_stage'
 ]);
-const numberKeys = new Set(['item_count', 'service_count', 'concept_count', 'http_status']);
+const numberKeys = new Set(['item_count', 'service_count', 'concept_count', 'product_count', 'http_status', 'position', 'image_index']);
 const token = value => typeof value === 'string' && /^[a-zA-Z0-9_./ -]{1,100}$/.test(value) ? value : undefined;
 const canonicalPath = path => path.replace(/\/index\.html$/, '/');
 export function pageType(path) {
@@ -78,6 +79,14 @@ export function sanitizeEvent(name, params = {}, context = {}) {
       const url = safeUrl(value);
       if (url) clean[key] = url;
     }
+  }
+  if (name.startsWith('lamp_')) {
+    const variant = lampVariants.find(v => v.id === params.variant_id);
+    delete clean.variant_id; delete clean.base_colour; delete clean.shade_colour;
+    if (variant) Object.assign(clean, { variant_id:variant.id, base_colour:variant.base, shade_colour:variant.shade });
+    if (!lampVariants.some(v => v.id === clean.previous_variant_id)) delete clean.previous_variant_id;
+    if (!['base','shade'].includes(clean.colour_part)) delete clean.colour_part;
+    if (!lampVariants.some(v => v.base === clean.selected_colour || v.shade === clean.selected_colour)) delete clean.selected_colour;
   }
   return clean;
 }
@@ -186,6 +195,11 @@ export function bootAnalytics(win, doc) {
       if (!element || element.disabled) return;
       const section = element.closest('main section[id],.journey-section[id],.closing[id]')?.id || '';
       const params = { link_location:placement(element), section_id:section, control_id:element.id || element.classList[0] || 'button' };
+      if (element.matches('[data-colour-part],[data-add-current],[data-notify-variant],#notificationSummary button,#clearNotificationList,#seeAllColours,[data-open-all-colours]')) return;
+      if (element.matches('a') && element.getAttribute('href') === '#notify') {
+        track('lamp_notify_click', { ...params, link_location:element.closest('#notificationListBar') ? 'notification_bar' : params.link_location });
+        return;
+      }
       if (element.matches('a')) {
         if (element.classList.contains('skip-link')) return;
         const action = classifyLink({ href:element.getAttribute('href'), placement:params.link_location, section, legacy:element.dataset.legacyEvent, anchor:element.classList.contains('section-anchor') }, win.location.href);
@@ -199,7 +213,7 @@ export function bootAnalytics(win, doc) {
         return;
       }
       // These actions are tracked only after their state actually changes in site.mjs.
-      if (element.matches('[data-add],[data-view-model],[data-lab-open],[data-lab-view],[data-lab-close],.remove-button,#clearSelection,#dialogAdd,#dialogClose,#submitInquiry')) return;
+      if (element.matches('[data-add],[data-view-model],[data-lab-open],[data-lab-view],[data-lab-close],[data-gallery-step],[data-gallery-index],[data-photo],.remove-button,#clearSelection,#dialogAdd,#dialogClose,#submitInquiry,#launchSubmit')) return;
       if (element.id === 'themeToggle') track('theme_change', { ...params, state:doc.documentElement.dataset.theme });
       else if (element.id === 'navToggle') track('menu_toggle', { ...params, state:element.getAttribute('aria-expanded') === 'true' ? 'open' : 'closed' });
       else if (element.classList.contains('hero-carousel-toggle')) track('preview_playback', { ...params, state:element.getAttribute('aria-label').startsWith('Play') ? 'paused' : 'playing' });
