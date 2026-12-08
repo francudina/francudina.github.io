@@ -1,5 +1,16 @@
+// UUID v4 fallback for embedded browsers without crypto.randomUUID.
+export function createRequestId(cryptoApi = globalThis.crypto) {
+  if (typeof cryptoApi?.randomUUID === 'function') return cryptoApi.randomUUID();
+  if (typeof cryptoApi?.getRandomValues !== 'function') throw new Error('Secure sending is unavailable in this browser. Please open this page in Safari or Chrome.');
+  const bytes = cryptoApi.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = [...bytes].map(value => value.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+}
+
 // Both contact and launch requests use the same endpoint and retry identity.
-export function createInquirySender(endpoint, { fetcher = (...args) => fetch(...args), uuid = () => crypto.randomUUID() } = {}) {
+export function createInquirySender(endpoint, { fetcher = (...args) => fetch(...args), uuid = createRequestId } = {}) {
   let previous = '';
   let requestId;
   return async (payload, turnstileToken) => {
@@ -10,15 +21,17 @@ export function createInquirySender(endpoint, { fetcher = (...args) => fetch(...
     const fingerprint = JSON.stringify(logical);
     if (fingerprint !== previous) { requestId = uuid(); previous = fingerprint; }
     let response;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
     try {
       response = await fetcher(endpoint, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...logical, requestId, turnstileToken }), signal: AbortSignal.timeout(20000)
+        body: JSON.stringify({ ...logical, requestId, turnstileToken }), signal: controller.signal
       });
     } catch (error) {
-      error.failureType = error.name === 'TimeoutError' ? 'timeout' : 'network';
+      error.failureType = controller.signal.aborted || error.name === 'TimeoutError' ? 'timeout' : 'network';
       throw error;
-    }
+    } finally { clearTimeout(timer); }
     let result;
     try { result = await response.json(); } catch { /* An HTML error page is not a receipt. */ }
     if (!response.ok || result?.ok !== true) {

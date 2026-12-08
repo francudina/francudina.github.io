@@ -4,7 +4,7 @@ import { mountSiteHeader } from './site-header.mjs?v=20261208-nav-trim-81';
 import { mountSiteFooter } from './site-footer.mjs?v=20261208-nav-trim-81';
 import { catalog, storageKey, normalizeSelection, selectionLines } from './catalog.mjs?v=20261208-lamps';
 import { selectionMetrics, createInquiryTracker } from './inquiry-analytics.mjs?v=20261208-lamps';
-import { createInquirySender, loadTurnstile } from './mail-client.mjs?v=20261208-lamps';
+import { createInquirySender, loadTurnstile } from './mail-client.mjs?v=20261208-browser-fix-98';
 import * as siteConfig from './site-config.mjs';
 
 mountSiteHeader();

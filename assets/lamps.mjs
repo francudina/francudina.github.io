@@ -1,6 +1,6 @@
 import { lampNotificationStorageKey, loadLampNotifications, saveLampNotifications, onLampNotificationsChange } from './lamp-notification-store.mjs?v=20261208-list-sync-85';
 import { lampVariants } from './lamp-variants.mjs?v=20261208-matcha-white-order-53';
-import { createInquirySender, loadTurnstile } from './mail-client.mjs?v=20261208-lamps';
+import { createInquirySender, loadTurnstile } from './mail-client.mjs?v=20261208-browser-fix-98';
 import { createInquiryTracker } from './inquiry-analytics.mjs?v=20261208-lamps';
 import { inquiryEndpoint, turnstileSiteKey } from './site-config.mjs';
 
