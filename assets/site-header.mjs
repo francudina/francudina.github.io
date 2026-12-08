@@ -1,6 +1,6 @@
 // Single navigation shared by every content page.
 export const headerMarkup = `<header class="nav" data-site-header><div class="container nav-inner">
-<a href="/" class="nav-logo" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="31" height="31" alt="">nioquant</a>
+<a href="/" class="nav-logo" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="31" height="31" alt="" decoding="async">nioquant</a>
 <div class="nav-right"><nav aria-label="Main navigation"><ul class="nav-links" id="navLinks">
 <li><a href="/#lamp">The Lamp</a></li><li><a href="/design/">Custom Design</a></li><li><a href="/software/">Software</a></li><li><a href="/contact/">Contact</a></li>
 </ul></nav><div class="nav-tools">

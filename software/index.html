@@ -20,13 +20,13 @@
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "nioquant", "url": "https://nioquant.com/", "logo": "https://nioquant.com/assets/nioquant-logo.svg", "description": "Everyday software, automations, custom 3D modeling and iterative prototyping.", "email": "info@nioquant.com", "sameAs": ["https://www.linkedin.com/in/francudina/", "https://github.com/francudina", "https://instagram.com/nioquant"]}</script>
     <script type="module" src="/assets/analytics.mjs?v=20261208-lamp-events-90"></script>
-  </head>
+  <script type="module" src="/assets/image-loading.mjs?v=20261208-lazy-91"></script></head>
   <body>
     <a class="skip-link" href="#main">
       Skip to content
     </a>
     <header class="nav" data-site-header><div class="container nav-inner">
-<a href="/" class="nav-logo" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="31" height="31" alt="">nioquant</a>
+<a href="/" class="nav-logo" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="31" height="31" alt="" decoding="async">nioquant</a>
 <div class="nav-right"><nav aria-label="Main navigation"><ul class="nav-links" id="navLinks">
 <li><a href="/#lamp">The Lamp</a></li><li><a href="/design/">Custom Design</a></li><li><a href="/software/">Software</a></li><li><a href="/contact/">Contact</a></li>
 </ul></nav><div class="nav-tools">
@@ -82,9 +82,9 @@
                   Designed for your everyday
                 </span>
                 <div class="hero-watch-set">
-                  <img src="/assets/tictactoe/gameplay.png" width="631" height="874" alt="TicTacToe running on a Garmin watch" fetchpriority="high">
-                  <img src="/assets/racketscore/watch-scoreboard.png" width="462" height="640" alt="RacketScore match scoreboard on a Garmin watch" fetchpriority="high">
-                  <img src="/assets/connect4/gameplay.png" width="631" height="874" alt="Connect 4 running on a Garmin watch" fetchpriority="high">
+                  <img src="/assets/tictactoe/gameplay.png" width="631" height="874" alt="TicTacToe running on a Garmin watch" fetchpriority="high" decoding="async">
+                  <img src="/assets/racketscore/watch-scoreboard.png" width="462" height="640" alt="RacketScore match scoreboard on a Garmin watch" fetchpriority="high" decoding="async">
+                  <img src="/assets/connect4/gameplay.png" width="631" height="874" alt="Connect 4 running on a Garmin watch" fetchpriority="high" decoding="async">
                 </div>
                 <span class="hero-stage-note">
                   A little more from your wrist
@@ -183,9 +183,9 @@
                     RACKET SPORTS
                   </span>
                   <div class="app-watch-set">
-                    <img class="app-watch-side" src="/assets/racketscore/watch-sport-select.png" alt="" width="631" height="874" loading="lazy">
-                    <img class="app-watch-main" src="/assets/racketscore/watch-scoreboard.png" alt="RacketScore running on a Garmin watch" width="631" height="874" loading="lazy">
-                    <img class="app-watch-side" src="/assets/racketscore/watch-stats.png" alt="" width="631" height="874" loading="lazy">
+                    <img class="app-watch-side" src="/assets/racketscore/watch-sport-select.png" alt="" width="631" height="874" loading="lazy" decoding="async">
+                    <img class="app-watch-main" src="/assets/racketscore/watch-scoreboard.png" alt="RacketScore running on a Garmin watch" width="631" height="874" loading="lazy" decoding="async">
+                    <img class="app-watch-side" src="/assets/racketscore/watch-stats.png" alt="" width="631" height="874" loading="lazy" decoding="async">
                   </div>
                   <span class="app-preview-link">
                     Explore app
@@ -229,9 +229,9 @@
                     TRAINING & COACHING
                   </span>
                   <div class="app-watch-set">
-                    <img class="app-watch-side" src="/assets/coachpulse/watch-goal.png" alt="" width="631" height="874" loading="lazy">
-                    <img class="app-watch-main" src="/assets/coachpulse/watch-hero.png" alt="CoachPulse running on a Garmin watch" width="631" height="874" loading="lazy">
-                    <img class="app-watch-side" src="/assets/coachpulse/watch-recovery.png" alt="" width="631" height="874" loading="lazy">
+                    <img class="app-watch-side" src="/assets/coachpulse/watch-goal.png" alt="" width="631" height="874" loading="lazy" decoding="async">
+                    <img class="app-watch-main" src="/assets/coachpulse/watch-hero.png" alt="CoachPulse running on a Garmin watch" width="631" height="874" loading="lazy" decoding="async">
+                    <img class="app-watch-side" src="/assets/coachpulse/watch-recovery.png" alt="" width="631" height="874" loading="lazy" decoding="async">
                   </div>
                   <span class="app-preview-link">
                     Explore app
@@ -299,8 +299,8 @@
                     ANIMATED WATCH FACE
                   </span>
                   <div class="app-watch-set">
-                    <img class="app-watch-main" src="/assets/raindrop/watch4.png" alt="Raindrop running on a Garmin watch" width="631" height="874" loading="lazy">
-                    <img class="app-watch-secondary" src="/assets/raindrop/watch1.png" alt="" width="631" height="874" loading="lazy">
+                    <img class="app-watch-main" src="/assets/raindrop/watch4.png" alt="Raindrop running on a Garmin watch" width="631" height="874" loading="lazy" decoding="async">
+                    <img class="app-watch-secondary" src="/assets/raindrop/watch1.png" alt="" width="631" height="874" loading="lazy" decoding="async">
                   </div>
                   <span class="app-preview-link">
                     Explore app
@@ -344,8 +344,8 @@
                     WATCH FACE
                   </span>
                   <div class="app-watch-set">
-                    <img class="app-watch-main" src="/assets/3dtime/watch1.png" alt="3D Time running on a Garmin watch" width="631" height="874" loading="lazy">
-                    <img class="app-watch-secondary" src="/assets/3dtime/watch4.png" alt="" width="631" height="874" loading="lazy">
+                    <img class="app-watch-main" src="/assets/3dtime/watch1.png" alt="3D Time running on a Garmin watch" width="631" height="874" loading="lazy" decoding="async">
+                    <img class="app-watch-secondary" src="/assets/3dtime/watch4.png" alt="" width="631" height="874" loading="lazy" decoding="async">
                   </div>
                   <span class="app-preview-link">
                     Explore app
@@ -389,7 +389,7 @@
                     WATCH FACE
                   </span>
                   <div class="app-watch-set">
-                    <img class="app-watch-main" src="/assets/simple3dtime/watch1.png" alt="Simple 3D Time running on a Garmin watch" width="631" height="874" loading="lazy">
+                    <img class="app-watch-main" src="/assets/simple3dtime/watch1.png" alt="Simple 3D Time running on a Garmin watch" width="631" height="874" loading="lazy" decoding="async">
                   </div>
                   <span class="app-preview-link">
                     Explore app
@@ -433,8 +433,8 @@
                     WATCH FACE
                   </span>
                   <div class="app-watch-set">
-                    <img class="app-watch-main" src="/assets/gradient/watch1.png" alt="Gradient running on a Garmin watch" width="631" height="874" loading="lazy">
-                    <img class="app-watch-secondary" src="/assets/gradient/watch4.png" alt="" width="631" height="874" loading="lazy">
+                    <img class="app-watch-main" src="/assets/gradient/watch1.png" alt="Gradient running on a Garmin watch" width="631" height="874" loading="lazy" decoding="async">
+                    <img class="app-watch-secondary" src="/assets/gradient/watch4.png" alt="" width="631" height="874" loading="lazy" decoding="async">
                   </div>
                   <span class="app-preview-link">
                     Explore app
@@ -478,8 +478,8 @@
                     ANIMATED WATCH FACE
                   </span>
                   <div class="app-watch-set">
-                    <img class="app-watch-main" src="/assets/bubbledive/watch1.png" alt="Bubble Dive running on a Garmin watch" width="631" height="874" loading="lazy">
-                    <img class="app-watch-secondary" src="/assets/bubbledive/watch4.png" alt="" width="631" height="874" loading="lazy">
+                    <img class="app-watch-main" src="/assets/bubbledive/watch1.png" alt="Bubble Dive running on a Garmin watch" width="631" height="874" loading="lazy" decoding="async">
+                    <img class="app-watch-secondary" src="/assets/bubbledive/watch4.png" alt="" width="631" height="874" loading="lazy" decoding="async">
                   </div>
                   <span class="app-preview-link">
                     Explore app
@@ -542,8 +542,8 @@
                     QUICK PLAY
                   </span>
                   <div class="app-watch-set">
-                    <img class="app-watch-main" src="/assets/tictactoe/gameplay.png" alt="TicTacToe running on a Garmin watch" width="631" height="874" loading="lazy">
-                    <img class="app-watch-secondary" src="/assets/tictactoe/stats.png" alt="" width="631" height="874" loading="lazy">
+                    <img class="app-watch-main" src="/assets/tictactoe/gameplay.png" alt="TicTacToe running on a Garmin watch" width="631" height="874" loading="lazy" decoding="async">
+                    <img class="app-watch-secondary" src="/assets/tictactoe/stats.png" alt="" width="631" height="874" loading="lazy" decoding="async">
                   </div>
                   <span class="app-preview-link">
                     Explore app
@@ -587,8 +587,8 @@
                     STRATEGY
                   </span>
                   <div class="app-watch-set">
-                    <img class="app-watch-main" src="/assets/connect4/gameplay.png" alt="Connect 4 running on a Garmin watch" width="631" height="874" loading="lazy">
-                    <img class="app-watch-secondary" src="/assets/connect4/difficulty.png" alt="" width="631" height="874" loading="lazy">
+                    <img class="app-watch-main" src="/assets/connect4/gameplay.png" alt="Connect 4 running on a Garmin watch" width="631" height="874" loading="lazy" decoding="async">
+                    <img class="app-watch-secondary" src="/assets/connect4/difficulty.png" alt="" width="631" height="874" loading="lazy" decoding="async">
                   </div>
                   <span class="app-preview-link">
                     Explore app
@@ -632,8 +632,8 @@
                     STRATEGY
                   </span>
                   <div class="app-watch-set">
-                    <img class="app-watch-main" src="/assets/dotsandboxes/gameplay.png" alt="Dots &amp; Boxes running on a Garmin watch" width="631" height="874" loading="lazy">
-                    <img class="app-watch-secondary" src="/assets/dotsandboxes/stats.png" alt="" width="631" height="874" loading="lazy">
+                    <img class="app-watch-main" src="/assets/dotsandboxes/gameplay.png" alt="Dots &amp; Boxes running on a Garmin watch" width="631" height="874" loading="lazy" decoding="async">
+                    <img class="app-watch-secondary" src="/assets/dotsandboxes/stats.png" alt="" width="631" height="874" loading="lazy" decoding="async">
                   </div>
                   <span class="app-preview-link">
                     Explore app
@@ -694,7 +694,7 @@
           </div>
           <article class="work-tool">
             <a href="/scanplan/" class="work-tool-preview" aria-label="Explore ScanPlan">
-              <img src="/assets/scanplan/screenshot-v110-1.png" width="3024" height="1720" alt="ScanPlan microscopy scan grid planning interface" loading="lazy">
+              <img src="/assets/scanplan/screenshot-v110-1.png" width="3024" height="1720" alt="ScanPlan microscopy scan grid planning interface" loading="lazy" decoding="async">
             </a>
             <div class="work-tool-copy">
               <span class="eyebrow">
@@ -775,7 +775,7 @@
   <div class="container">
     <div class="footer-top">
       <div class="footer-identity">
-        <a href="/" class="footer-brand" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="26" height="26" alt=""><span>nioquant</span></a>
+        <a href="/" class="footer-brand" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="26" height="26" alt="" decoding="async"><span>nioquant</span></a>
         <p class="footer-tagline">Thoughtful objects. A softer everyday.</p>
       </div>
       <nav class="footer-links" aria-label="Footer navigation">

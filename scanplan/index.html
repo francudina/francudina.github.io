@@ -43,11 +43,11 @@
 <link rel="stylesheet" href="/assets/site.css?v=20261208-list-sync-85">
     <link rel="stylesheet" href="/assets/app-pages.css">
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
-</head>
+<script type="module" src="/assets/image-loading.mjs?v=20261208-lazy-91"></script></head>
 <body class="app-detail browser-tool">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav" data-site-header><div class="container nav-inner">
-<a href="/" class="nav-logo" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="31" height="31" alt="">nioquant</a>
+<a href="/" class="nav-logo" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="31" height="31" alt="" decoding="async">nioquant</a>
 <div class="nav-right"><nav aria-label="Main navigation"><ul class="nav-links" id="navLinks">
 <li><a href="/#lamp">The Lamp</a></li><li><a href="/design/">Custom Design</a></li><li><a href="/software/">Software</a></li><li><a href="/contact/">Contact</a></li>
 </ul></nav><div class="nav-tools">
@@ -59,7 +59,7 @@
         <div class="page-header-text">
             <div class="label">Tool</div>
             <div class="page-title-row">
-                <h1 class="page-title"><img src="../assets/scanplan/logo.svg" alt="" class="page-title-logo">ScanPlan</h1>
+                <h1 class="page-title"><img src="../assets/scanplan/logo.svg" alt="" class="page-title-logo" decoding="async" loading="lazy">ScanPlan</h1>
             </div>
 <p class="page-subtitle">Browser-based scan grid planner for any point-mapping microscopy instrument</p>
             <div class="page-actions">
@@ -97,7 +97,7 @@
             </div>
 
         </div>
-    <div class="app-hero-visual app-hero-interface"><img src="../assets/scanplan/screenshot-v110-2.png" alt="Hover tooltip on scan point showing sequential number and X/Y coordinates" class="hero-screenshot" loading="eager"></div></div><div class="hero-intro">
+    <div class="app-hero-visual app-hero-interface"><img src="../assets/scanplan/screenshot-v110-2.png" alt="Hover tooltip on scan point showing sequential number and X/Y coordinates" class="hero-screenshot" loading="eager" decoding="async"></div></div><div class="hero-intro">
             <p>You're setting up a scan session. Your sample is an irregular tissue slice, a mineral fragment, a polymer film, or a cross-sectioned device, not a perfect rectangle. You need to cover every relevant area without wasting instrument time on empty slide. <strong>ScanPlan solves exactly that</strong>, for any instrument that scans in a point grid: Raman, confocal, TERS, XRF, EBSD, SEM-EDS, AFM, SIMS, EPMA, XPS, and more.</p>
         </div></section><div class="page-content container">
 
@@ -148,7 +148,7 @@
         <h2>Draw what you actually want to measure <a class="section-anchor" href="#draw">#</a></h2>
         <p class="journey-text">Most samples aren't rectangles. A tissue cross-section has irregular borders. A crystal fragment is polygonal. A cross-sectioned fiber is circular. ScanPlan lets you trace the exact outline of your region of interest: <strong>rectangle, circle, or a fully custom freeform polygon</strong>, directly on a calibrated canvas using real microscope coordinates in µm or mm. Once a freeform shape is closed, <strong>two alignment arcs appear at vertex P1</strong> showing the angle each adjacent edge makes with the Y axis, so you can physically orient the sample on the stage before the scan begins, without guesswork.</p>
         <div class="journey-screenshot">
-            <img src="../assets/scanplan/screenshot-v110-3.png" alt="Freeform polygon drawn with labeled vertices P1–P4 and alignment angles at P1" loading="lazy">
+            <img src="../assets/scanplan/screenshot-v110-3.png" alt="Freeform polygon drawn with labeled vertices P1–P4 and alignment angles at P1" loading="lazy" decoding="async">
         </div>
     </div>
 
@@ -158,7 +158,7 @@
         <h2>Only measure what's inside the shape <a class="section-anchor" href="#grid">#</a></h2>
         <p class="journey-text">Once your shape is drawn, set your <strong>step size in X and Y</strong> (or target dot count) and hit Generate. The planner uses a point-containment algorithm to build a scan grid that covers only the points inside your defined region, skipping every empty area. No wasted spectra, no inflated scan time, no post-processing to remove dead points. You get <strong>start coordinates, Δx/Δy deltas, Nx × Ny grid dimensions, and total point count</strong>, ready to enter directly into your instrument software. Need to skip a sub-region entirely? Draw <strong>exclusion zones</strong>: freeform no-scan areas anywhere on the sample. Any scan point that falls inside an exclusion zone is dropped automatically. Enable the <strong>outer frame overlay</strong> to visualize a per-edge physical border drawn outside the shape boundary: each polygon edge gets its own configurable frame width (F1, F2, F3...), making it easy to account for mounting frames or keep-out margins around the real sample edge.</p>
         <div class="journey-screenshot">
-            <img src="../assets/scanplan/screenshot-v110-1.png" alt="Freeform sample with exclusion zones, colored outer frame overlay per edge, and surface area tooltip" loading="lazy">
+            <img src="../assets/scanplan/screenshot-v110-1.png" alt="Freeform sample with exclusion zones, colored outer frame overlay per edge, and surface area tooltip" loading="lazy" decoding="async">
         </div>
     </div>
 
@@ -168,7 +168,7 @@
         <h2>Sample bigger than your stage travel? Handled. <a class="section-anchor" href="#multipass">#</a></h2>
         <p class="journey-text">Many instruments have a maximum stage scan range per pass. When your sample is larger, you'd normally split the scan manually, figure out the tile boundaries, and reposition the stage between each tile. ScanPlan does this automatically. Enter your stage size limit once and the planner tiles your region into the minimum number of passes, computing <strong>exact start coordinates for each pass</strong> so you know exactly where to position the stage. All passes are shown simultaneously on the canvas with distinct colors. Hover any scan dot to see its <strong>sequential point number and exact X/Y coordinates</strong>, so you can verify coverage or trace individual points back to the instrument. Switch to the <strong>Optimized tab</strong> to let the rotation optimizer find the angle that reduces the tile count further, with fewer repositions, less total scan time. When the plan is ready, export it as a <strong>CSV of all scan points</strong> or a <strong>formatted PDF report</strong> with a canvas snapshot and the full per-tile breakdown.</p>
         <div class="journey-screenshot">
-            <img src="../assets/scanplan/screenshot-v110-2.png" alt="Hover tooltip on scan point showing sequential number and X/Y coordinates, with outer frame and exclusion zones visible" loading="lazy">
+            <img src="../assets/scanplan/screenshot-v110-2.png" alt="Hover tooltip on scan point showing sequential number and X/Y coordinates, with outer frame and exclusion zones visible" loading="lazy" decoding="async">
         </div>
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;">
             <a href="../assets/scanplan/scan-report-sample.csv" target="_blank" rel="noopener noreferrer" class="source-btn">
@@ -188,7 +188,7 @@
         <h2>Know your scan time before you start <a class="section-anchor" href="#estimate">#</a></h2>
         <p class="journey-text">A poorly planned scan can tie up an instrument for hours or days. ScanPlan calculates an <strong>estimated total scan time</strong> from your step size and the time-per-point you configure for your hardware. Hover any tile to see its covered surface area instantly. Adjust step size or overlap and the estimate updates in real time, so you can find the right <strong>resolution vs. time tradeoff</strong> before touching the microscope. If your point count exceeds 10,000 or 50,000 points, explicit warnings appear to help you catch oversized scans early. Tiles with zero scan points are <strong>excluded from all counts and labels</strong> so the numbers you see always reflect what the instrument will actually measure. Set an <strong>inner offset</strong> to push the scan grid inward from each tile boundary by a fixed distance, useful when the hardware cannot reliably start a scan right at the stage limit edge.</p>
         <div class="journey-screenshot">
-            <img src="../assets/scanplan/screenshot-v110-4.png" alt="Rectangle sample tiled into 10 colored passes with outer frame bands and inner offset applied" loading="lazy">
+            <img src="../assets/scanplan/screenshot-v110-4.png" alt="Rectangle sample tiled into 10 colored passes with outer frame bands and inner offset applied" loading="lazy" decoding="async">
         </div>
     </div>
 
@@ -355,7 +355,7 @@
   <div class="container">
     <div class="footer-top">
       <div class="footer-identity">
-        <a href="/" class="footer-brand" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="26" height="26" alt=""><span>nioquant</span></a>
+        <a href="/" class="footer-brand" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="26" height="26" alt="" decoding="async"><span>nioquant</span></a>
         <p class="footer-tagline">Thoughtful objects. A softer everyday.</p>
       </div>
       <nav class="footer-links" aria-label="Footer navigation">

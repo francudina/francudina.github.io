@@ -39,11 +39,11 @@
 <link rel="stylesheet" href="/assets/site.css?v=20261208-list-sync-85">
     <link rel="stylesheet" href="/assets/app-pages.css">
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
-</head>
+<script type="module" src="/assets/image-loading.mjs?v=20261208-lazy-91"></script></head>
 <body class="app-detail garmin-game">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav" data-site-header><div class="container nav-inner">
-<a href="/" class="nav-logo" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="31" height="31" alt="">nioquant</a>
+<a href="/" class="nav-logo" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="31" height="31" alt="" decoding="async">nioquant</a>
 <div class="nav-right"><nav aria-label="Main navigation"><ul class="nav-links" id="navLinks">
 <li><a href="/#lamp">The Lamp</a></li><li><a href="/design/">Custom Design</a></li><li><a href="/software/">Software</a></li><li><a href="/contact/">Contact</a></li>
 </ul></nav><div class="nav-tools">
@@ -55,7 +55,7 @@
         <div class="page-header-text">
             <div class="label">Game</div>
             <div class="page-title-row">
-                <h1 class="page-title"><img src="../assets/connect4/logo.svg" alt="" class="page-title-logo">Connect 4</h1>
+                <h1 class="page-title"><img src="../assets/connect4/logo.svg" alt="" class="page-title-logo" decoding="async" loading="lazy">Connect 4</h1>
             </div>
 <p class="page-subtitle">Drop, connect, win</p>
             <div class="page-actions">
@@ -77,7 +77,7 @@
             <div class="app-stats" id="stats_connect4"></div>
 
         </div>
-        <div class="app-hero-visual"><img src="../assets/connect4/gameplay.png" alt="Connect 4 gameplay on a Garmin watch" class="hero-watch" loading="eager" fetchpriority="high"></div>
+        <div class="app-hero-visual"><img src="../assets/connect4/gameplay.png" alt="Connect 4 gameplay on a Garmin watch" class="hero-watch" loading="eager" fetchpriority="high" decoding="async"></div>
     </div><div class="hero-intro">
         <p>Four in a row sounds easy until you're three moves in and realize the watch just blocked your only line. Connect 4 on Garmin gives you a real opponent that thinks ahead, right on your wrist.</p>
     </div></section><div class="page-content container">
@@ -92,7 +92,7 @@
             <p class="journey-text">Go solo against the AI, hand the watch to a friend for a <strong>local two-player game</strong>, or connect to another Garmin watch over <strong>ANT+ for real-time multiplayer</strong>. Pick red or yellow, and drop your first disc.</p>
         </div>
         <div class="journey-screenshot">
-            <img src="../assets/connect4/menu.png" alt="Connect 4 main menu showing Host, Join, and Single options" loading="lazy">
+            <img src="../assets/connect4/menu.png" alt="Connect 4 main menu showing Host, Join, and Single options" loading="lazy" decoding="async">
         </div>
     </div>
 
@@ -103,7 +103,7 @@
             <p class="journey-text">Easy mode is forgiving. Medium starts reading your setups. <strong>Hard mode spots double threats, controls the center, and punishes mistakes.</strong> It won't let you win just because you're wearing the watch. There's also a 2-player pass-and-play mode when you want a human opponent without a second device.</p>
         </div>
         <div class="journey-screenshot">
-            <img src="../assets/connect4/difficulty.png" alt="Difficulty selection showing Easy, Medium, Hard, and 2 Players" loading="lazy">
+            <img src="../assets/connect4/difficulty.png" alt="Difficulty selection showing Easy, Medium, Hard, and 2 Players" loading="lazy" decoding="async">
         </div>
     </div>
 
@@ -114,7 +114,7 @@
             <p class="journey-text">The classic board, fully rendered on a round watch face. Red and yellow discs drop into place, the score updates live, and a ring around the screen tells you whose turn it is. Crisp, fast, and easy to read even on smaller displays.</p>
         </div>
         <div class="journey-screenshot">
-            <img src="../assets/connect4/gameplay.png" alt="Connect 4 game in progress with red and yellow discs" loading="lazy">
+            <img src="../assets/connect4/gameplay.png" alt="Connect 4 game in progress with red and yellow discs" loading="lazy" decoding="async">
         </div>
     </div>
 
@@ -125,7 +125,7 @@
             <p class="journey-text"><strong>Wins, losses, draws, and win percentage</strong>, all tracked separately for single player, AI matches, and multiplayer games. The stats stay on your watch so you can always check your progress.</p>
         </div>
         <div class="journey-screenshot">
-            <img src="../assets/connect4/stats.png" alt="Stats screen showing wins, losses, draws for SP, AI, and MP" loading="lazy">
+            <img src="../assets/connect4/stats.png" alt="Stats screen showing wins, losses, draws for SP, AI, and MP" loading="lazy" decoding="async">
         </div>
     </div>
 
@@ -191,7 +191,7 @@
   <div class="container">
     <div class="footer-top">
       <div class="footer-identity">
-        <a href="/" class="footer-brand" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="26" height="26" alt=""><span>nioquant</span></a>
+        <a href="/" class="footer-brand" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="26" height="26" alt="" decoding="async"><span>nioquant</span></a>
         <p class="footer-tagline">Thoughtful objects. A softer everyday.</p>
       </div>
       <nav class="footer-links" aria-label="Footer navigation">

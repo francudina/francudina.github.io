@@ -318,7 +318,8 @@ async function chooseVariant(variant) {
     const link = figure.querySelector('[data-photo]');
     link.dataset.photo = String(i);
     const img = link.querySelector('img');
-    img.loading = 'eager';
+    img.loading = 'lazy';
+    img.decoding = 'async';
     link.href = `${src}?v=numbered-display-7`;
     img.width = variant.dimensions[i].width; img.height = variant.dimensions[i].height;
     img.srcset = [600,1000,1600].map(w => `${src.replace('.jpg', `-${w}.webp`)}?v=numbered-display-7 ${w}w`).join(', ');
@@ -332,13 +333,6 @@ async function chooseVariant(variant) {
   });
   const galleryNode = $('#lampGallery');
   galleryNode.setAttribute('aria-busy', 'true');
-  try {
-    await Promise.all(figures.map(figure => figure.querySelector('img').decode()));
-  } catch {
-    if (request === galleryRequest) galleryNode.removeAttribute('aria-busy');
-    return;
-  }
-  if (request !== galleryRequest) return;
   const previous = [...galleryNode.querySelectorAll('.photo-open>picture:not(.gallery-photo-outgoing)')];
   galleryNode.replaceChildren(...figures);
   displayedVariant = variant;
@@ -350,8 +344,17 @@ async function chooseVariant(variant) {
       overlay.classList.add('gallery-photo-outgoing');
       overlay.setAttribute('aria-hidden', 'true');
       figure.querySelector('.photo-open').append(overlay);
-      const fade = overlay.animate([{ opacity:1 }, { opacity:0 }], { duration:380, easing:'ease-in-out', fill:'forwards' });
-      fade.finished.then(() => overlay.remove(), () => overlay.remove());
+      const image = figure.querySelector('picture:not(.gallery-photo-outgoing) img');
+      let finished = false;
+      const reveal = () => {
+        if (finished) return;
+        finished = true;
+        const fade = overlay.animate([{ opacity:1 }, { opacity:0 }], { duration:420, easing:'ease-in-out', fill:'forwards' });
+        fade.finished.then(() => overlay.remove(), () => overlay.remove());
+      };
+      image.addEventListener('load', reveal, { once:true });
+      image.addEventListener('error', reveal, { once:true });
+      if (image.complete) reveal();
     });
   }
 }

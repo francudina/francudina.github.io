@@ -39,11 +39,11 @@
 <link rel="stylesheet" href="/assets/site.css?v=20261208-list-sync-85">
     <link rel="stylesheet" href="/assets/app-pages.css">
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
-</head>
+<script type="module" src="/assets/image-loading.mjs?v=20261208-lazy-91"></script></head>
 <body class="app-detail garmin-app">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav" data-site-header><div class="container nav-inner">
-<a href="/" class="nav-logo" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="31" height="31" alt="">nioquant</a>
+<a href="/" class="nav-logo" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="31" height="31" alt="" decoding="async">nioquant</a>
 <div class="nav-right"><nav aria-label="Main navigation"><ul class="nav-links" id="navLinks">
 <li><a href="/#lamp">The Lamp</a></li><li><a href="/design/">Custom Design</a></li><li><a href="/software/">Software</a></li><li><a href="/contact/">Contact</a></li>
 </ul></nav><div class="nav-tools">
@@ -55,7 +55,7 @@
         <div class="page-header-text">
             <div class="label">Product</div>
             <div class="page-title-row">
-                <h1 class="page-title"><img src="../assets/racketscoreapp-logo.png" alt="" class="page-title-logo">RacketScore</h1>
+                <h1 class="page-title"><img src="../assets/racketscoreapp-logo.png" alt="" class="page-title-logo" decoding="async" loading="lazy">RacketScore</h1>
             </div>
 <p class="page-subtitle">Racket Sports Tracker for Garmin</p>
             <div class="page-actions">
@@ -83,17 +83,17 @@
             <div class="app-stats" id="stats_racketscore"></div>
 
         </div>
-        <div class="app-hero-visual"><img src="../assets/racketscore/watch-scoreboard.png" alt="RacketScore on a Garmin watch showing a live match score" class="hero-watch" loading="eager" fetchpriority="high"></div>
+        <div class="app-hero-visual"><img src="../assets/racketscore/watch-scoreboard.png" alt="RacketScore on a Garmin watch showing a live match score" class="hero-watch" loading="eager" fetchpriority="high" decoding="async"></div>
     </div><div class="hero-intro">
         <p>You just finished a close match. Three sets, a couple of tiebreaks, a few shots that felt different. But by the time you grab water, the details are already fading. <strong>RacketScore keeps all of it, right from your wrist.</strong></p>
     </div></section><div class="page-content container">
     <div class="watch-row-wrap" id="watch" style="margin-bottom:80px;">
             <div class="watch-track" id="watchTrack">
-                <img src="../assets/racketscore/watch-menu.png" alt="Racket Score main menu" loading="lazy">
-                <img src="../assets/racketscore/watch-sport-select.png" alt="Sport selection screen" loading="lazy">
-                <img src="../assets/racketscore/watch-won-by.png" alt="Won by screen" loading="lazy">
-                <img src="../assets/racketscore/watch-match-result.png" alt="Match result screen" loading="lazy">
-                <img src="../assets/racketscore/watch-stats.png" alt="Player stats table" loading="lazy">
+                <img src="../assets/racketscore/watch-menu.png" alt="Racket Score main menu" loading="lazy" decoding="async">
+                <img src="../assets/racketscore/watch-sport-select.png" alt="Sport selection screen" loading="lazy" decoding="async">
+                <img src="../assets/racketscore/watch-won-by.png" alt="Won by screen" loading="lazy" decoding="async">
+                <img src="../assets/racketscore/watch-match-result.png" alt="Match result screen" loading="lazy" decoding="async">
+                <img src="../assets/racketscore/watch-stats.png" alt="Player stats table" loading="lazy" decoding="async">
             </div>
         </div>
 
@@ -104,7 +104,7 @@
         <p class="journey-text">Open the dashboard and you immediately see where you stand. <strong>Win rate, play time, serve percentage, return wins.</strong> Your recent matches are right there with full scores and tags. Set <strong>weekly goals</strong> and track them without opening a spreadsheet.</p>
         <div class="journey-screenshot">
             <a href="../assets/racketscore/dashboard.png" target="_blank">
-                <img src="../assets/racketscore/dashboard.png" alt="Dashboard showing stats overview, activity timeline, recent matches, and goals" loading="lazy">
+                <img src="../assets/racketscore/dashboard.png" alt="Dashboard showing stats overview, activity timeline, recent matches, and goals" loading="lazy" decoding="async">
             </a>
         </div>
     </div>
@@ -116,7 +116,7 @@
         <p class="journey-text">While you play, the <strong>live scoreboard streams the match to any browser</strong>. Friends waiting for the next court, your coach at home, or just your phone on the bench. Big, clean numbers that update in real time, point by point.</p>
         <div class="journey-screenshot">
             <a href="../assets/racketscore/live-scoreboard.png" target="_blank">
-                <img src="../assets/racketscore/live-scoreboard.png" alt="Live scoreboard showing a doubles match in progress" loading="lazy">
+                <img src="../assets/racketscore/live-scoreboard.png" alt="Live scoreboard showing a doubles match in progress" loading="lazy" decoding="async">
             </a>
         </div>
     </div>
@@ -128,7 +128,7 @@
         <p class="journey-text">Scroll through your match history and filter by sport, player, location, or tags. Every match card shows the score, duration, sport type, and who played. Tap into any match for <strong>point-by-point detail, swing data, and serve stats</strong>.</p>
         <div class="journey-screenshot">
             <a href="../assets/racketscore/match-history.png" target="_blank">
-                <img src="../assets/racketscore/match-history.png" alt="Match history showing a grid of past matches across multiple sports" loading="lazy">
+                <img src="../assets/racketscore/match-history.png" alt="Match history showing a grid of past matches across multiple sports" loading="lazy" decoding="async">
             </a>
         </div>
     </div>
@@ -140,7 +140,7 @@
         <p class="journey-text"><strong>GPS tags each match automatically.</strong> Over time, you build a map of every place you've played, from your local club to that court you found on vacation. Tap any pin to see what happened there.</p>
         <div class="journey-screenshot">
             <a href="../assets/racketscore/match-map.png" target="_blank">
-                <img src="../assets/racketscore/match-map.png" alt="Map view showing match locations across Europe with match details" loading="lazy">
+                <img src="../assets/racketscore/match-map.png" alt="Map view showing match locations across Europe with match details" loading="lazy" decoding="async">
             </a>
         </div>
     </div>
@@ -153,12 +153,12 @@
         <div class="journey-pair">
             <div class="journey-screenshot">
                 <a href="../assets/racketscore/player-analytics.png" target="_blank">
-                    <img src="../assets/racketscore/player-analytics.png" alt="Player analytics showing win rate by match duration and heart rate zone" loading="lazy">
+                    <img src="../assets/racketscore/player-analytics.png" alt="Player analytics showing win rate by match duration and heart rate zone" loading="lazy" decoding="async">
                 </a>
             </div>
             <div class="journey-screenshot">
                 <a href="../assets/racketscore/player-comparison.png" target="_blank">
-                    <img src="../assets/racketscore/player-comparison.png" alt="Player comparison with radar chart and head-to-head stats" loading="lazy">
+                    <img src="../assets/racketscore/player-comparison.png" alt="Player comparison with radar chart and head-to-head stats" loading="lazy" decoding="async">
                 </a>
             </div>
         </div>
@@ -171,7 +171,7 @@
         <p class="journey-text"><strong>Shot power trends</strong> over weeks, intensity patterns across matches, error breakdowns for both sides. These aren't numbers you check once. They're the kind of thing that changes how you warm up, how you train, and which shots you trust in a tight game.</p>
         <div class="journey-screenshot">
             <a href="../assets/racketscore/global-stats.png" target="_blank">
-                <img src="../assets/racketscore/global-stats.png" alt="Global stats showing power trends, intensity, and error breakdown charts" loading="lazy">
+                <img src="../assets/racketscore/global-stats.png" alt="Global stats showing power trends, intensity, and error breakdown charts" loading="lazy" decoding="async">
             </a>
         </div>
     </div>
@@ -761,7 +761,7 @@ docker compose up -d</div>
   <div class="container">
     <div class="footer-top">
       <div class="footer-identity">
-        <a href="/" class="footer-brand" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="26" height="26" alt=""><span>nioquant</span></a>
+        <a href="/" class="footer-brand" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="26" height="26" alt="" decoding="async"><span>nioquant</span></a>
         <p class="footer-tagline">Thoughtful objects. A softer everyday.</p>
       </div>
       <nav class="footer-links" aria-label="Footer navigation">

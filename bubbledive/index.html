@@ -39,11 +39,11 @@
 <link rel="stylesheet" href="/assets/site.css?v=20261208-list-sync-85">
     <link rel="stylesheet" href="/assets/app-pages.css">
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
-</head>
+<script type="module" src="/assets/image-loading.mjs?v=20261208-lazy-91"></script></head>
 <body class="app-detail garmin-watchface">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav" data-site-header><div class="container nav-inner">
-<a href="/" class="nav-logo" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="31" height="31" alt="">nioquant</a>
+<a href="/" class="nav-logo" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="31" height="31" alt="" decoding="async">nioquant</a>
 <div class="nav-right"><nav aria-label="Main navigation"><ul class="nav-links" id="navLinks">
 <li><a href="/#lamp">The Lamp</a></li><li><a href="/design/">Custom Design</a></li><li><a href="/software/">Software</a></li><li><a href="/contact/">Contact</a></li>
 </ul></nav><div class="nav-tools">
@@ -55,7 +55,7 @@
         <div class="page-header-text">
             <div class="label">Watch Face</div>
             <div class="page-title-row">
-                <h1 class="page-title"><img src="../assets/bubbledive/logo.png" alt="" class="page-title-logo">Bubble Dive</h1>
+                <h1 class="page-title"><img src="../assets/bubbledive/logo.png" alt="" class="page-title-logo" decoding="async" loading="lazy">Bubble Dive</h1>
             </div>
 <p class="page-subtitle">Animated bubbles, three data fields, 9 themes</p>
             <div class="page-actions">
@@ -75,7 +75,7 @@
             <div class="app-stats" id="stats_bubbledive"></div>
 
         </div>
-        <div class="app-hero-visual"><img src="../assets/bubbledive/watch1.png" alt="Bubble Dive watch face on a Garmin watch" class="hero-watch" loading="eager" fetchpriority="high"></div>
+        <div class="app-hero-visual"><img src="../assets/bubbledive/watch1.png" alt="Bubble Dive watch face on a Garmin watch" class="hero-watch" loading="eager" fetchpriority="high" decoding="async"></div>
     </div><div class="hero-intro">
         <p>Bubble Dive is built around two things: <strong>live bubble particle animations</strong> that rise continuously across the face, and <strong>three configurable data bubbles</strong> at the bottom left, bottom right, and top that show your health metrics with a glanceable icon at the center. Set the colors, configure the data, and watch it breathe.</p>
     </div></section><div class="page-content container">
@@ -86,7 +86,7 @@
             <p class="journey-text">The face runs a continuous bubble particle animation: translucent spheres of varying sizes drift upward across the screen, creating a calm underwater feel. The animation updates every second alongside the time, giving the face constant motion without distraction. <strong>Bubble Mode</strong> lets you switch between different animation styles to match your preference.</p>
         </div>
         <div class="journey-screenshot">
-            <img src="../assets/bubbledive/watch2.png" alt="Bubble Dive animated bubbles" loading="lazy">
+            <img src="../assets/bubbledive/watch2.png" alt="Bubble Dive animated bubbles" loading="lazy" decoding="async">
         </div>
     </div>
 
@@ -97,7 +97,7 @@
             <p class="journey-text">Three bubble overlays sit at the bottom left, bottom right, and top of the face. Each one displays a metric with a dedicated icon at its center: <strong>Steps, Calories, Heart Rate, Battery, Active Minutes, Floors, Body Battery, Stress, or VO2 Max</strong>. Reassign any slot independently in settings, or turn it off entirely to keep the face clean.</p>
         </div>
         <div class="journey-screenshot">
-            <img src="../assets/bubbledive/watch3.png" alt="Bubble Dive data field bubbles" loading="lazy">
+            <img src="../assets/bubbledive/watch3.png" alt="Bubble Dive data field bubbles" loading="lazy" decoding="async">
         </div>
     </div>
 
@@ -108,7 +108,7 @@
             <p class="journey-text">Choose from <strong>9 built-in themes</strong> (Blue, Coral, Arctic, Matcha, Coffee, Rose, Midnight, Stone, Classic), each carefully tuned for the arc, digits, date, and background. Or go fully custom: pick from <strong>14 named colors</strong> for each element independently and make the face entirely yours.</p>
         </div>
         <div class="journey-screenshot">
-            <img src="../assets/bubbledive/watch4.png" alt="Bubble Dive color settings" loading="lazy">
+            <img src="../assets/bubbledive/watch4.png" alt="Bubble Dive color settings" loading="lazy" decoding="async">
         </div>
     </div>
 
@@ -119,7 +119,7 @@
             <p class="journey-text">The time is rendered using <strong>large colored bitmap digits</strong> that fill the center of the face and are impossible to miss. Date sits above the hours, seconds below the minutes (optional). Toggle seconds on or off and choose between 12h and 24h format.</p>
         </div>
         <div class="journey-screenshot">
-            <img src="../assets/bubbledive/watch5.png" alt="Bubble Dive time display" loading="lazy">
+            <img src="../assets/bubbledive/watch5.png" alt="Bubble Dive time display" loading="lazy" decoding="async">
         </div>
     </div>
 
@@ -130,7 +130,7 @@
             <p class="journey-text">Look closely and you'll find a <strong>snorkel character</strong> tucked into the face, a small diving detail that gives Bubble Dive its personality. It shifts position with the bubble animation, part of the same underwater world the bubbles live in.</p>
         </div>
         <div class="journey-screenshot">
-            <img src="../assets/bubbledive/watch6.png" alt="Bubble Dive snorkel detail" loading="lazy">
+            <img src="../assets/bubbledive/watch6.png" alt="Bubble Dive snorkel detail" loading="lazy" decoding="async">
         </div>
     </div>
 
@@ -141,7 +141,7 @@
             <p class="journey-text">With all three data bubbles filled and the animation running, the face is as information-dense as it is alive. Steps bottom left, heart rate bottom right, calories at the top: <strong>everything glanceable, nothing cluttered</strong>. Or turn the bubbles off entirely and let the animation breathe on its own.</p>
         </div>
         <div class="journey-screenshot">
-            <img src="../assets/bubbledive/watch7.png" alt="Bubble Dive with all data fields" loading="lazy">
+            <img src="../assets/bubbledive/watch7.png" alt="Bubble Dive with all data fields" loading="lazy" decoding="async">
         </div>
     </div>
 
@@ -235,7 +235,7 @@
   <div class="container">
     <div class="footer-top">
       <div class="footer-identity">
-        <a href="/" class="footer-brand" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="26" height="26" alt=""><span>nioquant</span></a>
+        <a href="/" class="footer-brand" aria-label="nioquant home"><img src="/assets/nioquant-logo.svg" width="26" height="26" alt="" decoding="async"><span>nioquant</span></a>
         <p class="footer-tagline">Thoughtful objects. A softer everyday.</p>
       </div>
       <nav class="footer-links" aria-label="Footer navigation">
