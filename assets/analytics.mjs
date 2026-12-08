@@ -195,7 +195,7 @@ export function bootAnalytics(win, doc) {
       if (!element || element.disabled) return;
       const section = element.closest('main section[id],.journey-section[id],.closing[id]')?.id || '';
       const params = { link_location:placement(element), section_id:section, control_id:element.id || element.classList[0] || 'button' };
-      if (element.matches('[data-colour-part],[data-add-current],[data-notify-variant],#notificationSummary button,#clearNotificationList,#seeAllColours,[data-open-all-colours]')) return;
+      if (element.matches('[data-colour-part],[data-add-current],[data-notify-variant],#notificationSummary button,#clearNotificationList,#clearLaunchCombinations,#seeAllColours,[data-open-all-colours]')) return;
       if (element.matches('a') && element.getAttribute('href') === '#notify') {
         track('lamp_notify_click', { ...params, link_location:element.closest('#notificationListBar') ? 'notification_bar' : params.link_location });
         return;

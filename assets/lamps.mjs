@@ -221,6 +221,8 @@ function updateNotificationList() {
     button.innerHTML = added ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>' : '+ Notify me';
     button.setAttribute('aria-label', `${added ? 'Remove' : 'Add'} ${lampVariants.find(v => v.id === button.dataset.notifyVariant).label} ${added ? 'from' : 'to'} notification list`);
   });
+  const formClear = $('#clearLaunchCombinations');
+  if (formClear) { formClear.hidden = notificationIds.size === 0; formClear.disabled = notificationRequestBusy; }
   const summary = $('#notificationSummary');
   if (summary) {
     summary.style.gridTemplateRows = `repeat(${Math.max(1, Math.ceil(selected.length / 2))}, auto)`;
@@ -270,7 +272,7 @@ function clearNotificationList(event) {
   const origin = notificationFlightOrigin(event?.currentTarget);
   const removed = lampVariants.filter(v => notificationIds.has(v.id));
   animateNotificationExit(origin);
-  if (removed.length) track('lamp_notification_clear', { link_location:'notification_bar', item_count:removed.length });
+  if (removed.length) track('lamp_notification_clear', { link_location:event?.currentTarget?.id === 'clearLaunchCombinations' ? 'launch_form' : 'notification_bar', item_count:removed.length });
   notificationIds.clear();
   notificationListEdited = true;
   saveNotificationList();
@@ -279,6 +281,11 @@ function clearNotificationList(event) {
   $('.gallery-combination-action [data-add-current]')?.focus({ preventScroll:true });
 }
 $('#clearNotificationList')?.addEventListener('click', clearNotificationList);
+$('#clearLaunchCombinations')?.addEventListener('click', event => {
+  if (!notificationListEdited) notificationIds = new Set(selectedNotificationVariants().map(v => v.id));
+  clearNotificationList(event);
+  $('#addCurrentCombination')?.focus({ preventScroll:true });
+});
 
 function updateSwatches() {
   document.querySelectorAll('[data-colour-picker]').forEach(picker => {
