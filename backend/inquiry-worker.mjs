@@ -61,7 +61,7 @@ export function buildEmail(inquiry, sender) {
   const selected = [selectionLines(inquiry.selection), lampNotificationLines(inquiry.notificationVariants)].filter(Boolean).join('\n\n') || 'General inquiry: no items selected.';
   if (inquiry.type === 'launch-notification') {
     const variants = (inquiry.variants || [inquiry.variant || 'matcha-beige']).map(id => lampVariants.find(v => v.id === id));
-    const colourSummary = variants.map(v => `Colour combination: ${v.label}`).join('\n');
+    const colourSummary = variants.map(v => `Colour combination: ${v.label} [${v.id}]`).join('\n');
     const lamp = catalog.find(item => item.id === inquiry.selection[0].id);
     return {
       from: sender, to: ['info@nioquant.com'], reply_to: inquiry.email,

@@ -522,7 +522,7 @@ if (form) {
   const submit = $('#launchSubmit');
   const status = $('#launchStatus');
   const selected = [{ id:'lamp-01' }];
-  const analytics = createInquiryTracker(track, { formId:'launch', location:'launch_form', method:'launch_notification' });
+  let analytics = createInquiryTracker(track, { formId:'launch', location:'launch_form', method:'launch_notification' });
   const send = createInquirySender(inquiryEndpoint);
   let widget;
   let mounting = false;
@@ -603,6 +603,29 @@ if (form) {
       notificationListEdited = true;
       saveNotificationList();
       updateNotificationList();
+      // Keep the receipt visible briefly, then allow a follow-up message.
+      window.setTimeout(() => {
+        completed = false;
+        attemptRecorded = false;
+        analytics = createInquiryTracker(track, { formId:'launch', location:'launch_form', method:'launch_notification' });
+        message.value = '';
+        consent.checked = false;
+        status.textContent = '';
+        status.dataset.kind = '';
+        fieldset.disabled = false;
+        submit.innerHTML = originalButton;
+        if (widget !== undefined) window.turnstile?.reset(widget);
+        // Restore the submitted colours for a follow-up unless new choices were made.
+        if (!(loadLampNotifications() || []).length) {
+          notificationIds = new Set(payload.variants);
+          notificationListEdited = true;
+          saveNotificationList();
+        }
+        updateNotificationList();
+        $('#launchSuccess').hidden = true;
+        form.hidden = false;
+        if (document.activeElement === $('#launchSuccessTitle')) message.focus({ preventScroll:true });
+      }, 5000);
       // The separate custom inquiry list is unchanged.
     } catch (error) {
       analytics.failed(error.failureType || 'network', error.status || 0);
