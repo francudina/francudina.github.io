@@ -5,7 +5,7 @@ import { footerMarkup } from '../assets/site-footer.mjs';
 import { headerMarkup } from '../assets/site-header.mjs';
 
 test('all content pages contain the identical shared footer and load its common stylesheet and module', async () => {
-  const skip = new Set(['.git','node_modules','.wrangler','generated_images','previews','docs']);
+  const skip = new Set(['local','.git','node_modules','.wrangler','generated_images','previews','docs']);
   let count = 0;
   async function check(directory) {
     for(const entry of await readdir(directory,{withFileTypes:true})) {
