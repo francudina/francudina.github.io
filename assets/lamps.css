@@ -640,7 +640,7 @@
 .scene-book-front,.scene-book-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:inherit;overflow:hidden}
 .scene-book-front figure{width:100%;margin:0}
 .scene-book-back{transform:rotateY(180deg);background:linear-gradient(90deg,#d9d2c4,#faf5e9 25%,#eee6d6 85%,#d1c8b7);box-shadow:inset 12px 0 24px #0002}
-.scene-book-status{text-align:center;font-size:12px;color:var(--muted);margin:18px 0 0;letter-spacing:.03em}
+
 /* Two-page book with image-bearing, individually curved paper strips. */
 .scene-book.night-scenes{display:grid;grid-template-columns:1fr 1fr;gap:0;perspective:2200px;isolation:isolate;cursor:grab}
 .scene-book.night-scenes>figure,.scene-book.night-scenes>figure:last-child:nth-child(odd){width:100%;min-width:0;grid-row:1}
@@ -676,8 +676,8 @@
 .scene-book:after{top:8px;bottom:0}
 .scene-book.night-scenes>.book-left{border-radius:1px 0 0 2px}.scene-book.night-scenes>.book-right{border-radius:0 2px 2px 0}
 .scene-book-ribbon{position:absolute;left:calc(50% + 24px);top:calc(100% - 5px);height:45px;width:18px;background:linear-gradient(90deg,#77765d,#a09d7a 45%,#858365);clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);filter:drop-shadow(1px 3px 2px #0002);pointer-events:none;z-index:2}
-.scene-book-status{margin-top:54px}
-@media(max-width:760px){.scene-book.night-scenes{padding:7px 9px 0}.scene-book:before{inset:7px 2px 0;display:block}.scene-book-ribbon{left:calc(75% - 9px);height:36px;width:16px}.scene-book-status{margin-top:44px}}
+
+@media(max-width:760px){.scene-book.night-scenes{padding:7px 9px 0}.scene-book:before{inset:7px 2px 0;display:block}.scene-book-ribbon{left:calc(75% - 9px);height:36px;width:16px}}
 @media(max-width:760px){.scene-book.night-scenes{overflow:visible}}
 /* One continuous double-sided sheet: both image and caption share one transform. */
 .book-whole-leaf{position:absolute;z-index:8;pointer-events:none;transform-style:preserve-3d;will-change:transform}
@@ -713,7 +713,7 @@
 /* One constant spine; page textures no longer carry a second moving gradient. */
 .scene-book.night-scenes>.book-left,.scene-book.night-scenes>.book-right,.book-whole-leaf .book-paper{background:var(--book-paper)}
 .scene-book-stage>.scene-book-spine{z-index:100;opacity:1;transform:none;filter:none;transition:none;animation:none;width:52px;left:calc(50% - 26px);background:linear-gradient(90deg,#f5f0e5 0%,#ede8dd 20%,#ddd7ca 40%,#c2bbad 49%,#b5aea0 51%,#e0d9cb 62%,#f0ebdf 82%,#f5f0e5 100%);isolation:isolate}
-.scene-book-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
 /* The fold belongs to the paper faces, never an opaque strip over the book. */
 .scene-book-stage>.scene-book-spine{display:none}
 .scene-book.night-scenes>.book-left,.book-whole-leaf .book-paper.book-left{background:linear-gradient(90deg,#f5f0e5 0%,#f5f0e5 90%,#eee8dc 96%,#c9c1b2 100%)}
@@ -728,3 +728,51 @@
 .scene-book figcaption>span,.book-whole-leaf .book-paper figcaption>span{flex:0 1 auto}
 .scene-book figcaption>p,.book-whole-leaf .book-paper figcaption>p{flex:0 1 45%;margin:0 0 0 auto;text-align:right}
 @media(max-width:760px){.scene-book figcaption,.book-whole-leaf .book-paper figcaption{gap:12px}.scene-book figcaption>span{font-size:20px}.scene-book figcaption>p{font-size:11px}}
+/* Mobile is a window onto the right half of a complete open book. */
+@media(max-width:760px){
+ .scene-book-stage{overflow:hidden;padding:0 0 42px}
+ .scene-book-stage>.scene-book.night-scenes{display:grid;grid-template-columns:1fr 1fr;width:200%;max-width:none;margin-left:-100%;overflow:visible}
+ .scene-book.night-scenes>figure.book-left{grid-column:1;grid-row:1}
+ .scene-book.night-scenes>figure.book-right{grid-column:2;grid-row:1}
+ .scene-book.night-scenes>.book-left,.scene-book.night-scenes>.book-right,.book-whole-leaf .book-paper.book-left,.book-whole-leaf .book-paper.book-right{background:var(--book-paper)}
+ .scene-book-ribbon{left:calc(75% - 9px)}
+}
+.scene-book-ribbon{left:calc(50% - 9px)}
+@media(max-width:760px){.scene-book-ribbon{left:calc(50% - 8px)}}
+.scene-book-ribbon{z-index:0}
+@media(max-width:760px){.scene-book-ribbon{left:calc(50% + 2px)}}
+.scene-book-ribbon{left:calc(50% + clamp(20px,2.8vw,44px))}
+@media(max-width:760px){.scene-book-ribbon{left:calc(50% + 24px)}}
+.scene-book-spiral{display:none}
+@media(max-width:760px){
+ .scene-book-stage{overflow:visible;padding-bottom:42px;margin-top:48px}
+ .scene-book-stage>.scene-book.night-scenes{width:100%;margin-left:0;grid-template-columns:1fr;padding-top:16px;perspective:1500px}
+ .scene-book.night-scenes>figure.book-left,.scene-book.night-scenes>figure.book-right{grid-column:1;grid-row:1}
+ .scene-book-spiral{display:flex;position:absolute;top:-11px;left:18px;right:18px;justify-content:space-between;z-index:110;pointer-events:none;height:32px}
+ .scene-book-spiral>span{display:block;width:11px;height:29px;border:2px solid #7c7b70;border-right-color:#3e4039;border-left-color:#b9b8aa;border-radius:50%;background:linear-gradient(90deg,transparent 35%,#d1d0c0 48%,transparent 65%);box-shadow:2px 2px 2px #0003,inset 1px 0 1px #fff8}
+ .book-spiral-leaf .book-whole-back{transform:rotateX(180deg) translateZ(.2px)}
+ .scene-book-ribbon{left:24px}
+}
+@media(max-width:760px){.scene-book-stage>.scene-book.night-scenes{touch-action:pan-x}}
+@media(max-width:760px){
+ .scene-book-stage>.scene-book.night-scenes{padding-top:6px;border-radius:4px 5px 5px 4px;transform-style:preserve-3d}
+ .scene-book.night-scenes>figure{position:relative;z-index:1}
+ .scene-book-spiral{top:-16px;left:23px;right:23px;height:34px}
+ .scene-book-spiral>span{width:18px;height:34px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(1px 1px 1px #0003)}
+ .scene-book-spiral svg{display:block;width:18px;height:34px}
+ .book-spiral-leaf{transform-style:preserve-3d}
+}
+@media(max-width:760px){
+ .scene-book-stage>.scene-book.night-scenes{padding-top:2px}
+ .scene-book-spiral{top:-20px;height:34px}
+ .scene-book-spiral>span,.scene-book-spiral svg{width:22px;height:34px}
+}
+@media(max-width:760px){.scene-book-stage>.scene-book.night-scenes{padding-top:4px}}
+@media(max-width:760px){
+ .scene-book.night-scenes>figure,.scene-book.night-scenes>figure:last-child:nth-child(odd),.book-whole-leaf .book-paper{padding-bottom:12px}
+ .scene-book figcaption,.book-whole-leaf .book-paper figcaption{min-height:70px;padding-bottom:0}
+}
+@media(min-width:761px){
+ .scene-book.night-scenes>figure,.scene-book.night-scenes>figure:last-child:nth-child(odd),.book-whole-leaf .book-paper{padding-bottom:14px}
+ .scene-book figcaption,.book-whole-leaf .book-paper figcaption{min-height:74px;padding-bottom:0}
+}
