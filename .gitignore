@@ -10,5 +10,6 @@ backend/.env.*
 
 docs/
 
-# Local website research and planning
-/WEBSITE_IDEAS.md
+# Local
+*_IDEAS.md
+tmp/

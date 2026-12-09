@@ -1,3 +1,17 @@
+export function bookTurnMetrics({manual,method,spread,direction,from,to,index}) {
+  if(!manual)return null;
+  return {section_id:'atmosphere',link_location:'scene_book',method,
+    book_layout:spread?'spread':'spiral',screen_size:spread?'large':'small',
+    direction:direction>0?'next':'previous',axis:spread?'horizontal':'vertical',
+    from_scenes:from.join(' '),to_scenes:to.join(' '),page_index:index+1};
+}
+function trackBookTurn(params){
+  if(!params)return;
+  try{
+    if(window.nioquantAnalytics)window.nioquantAnalytics.track('lamp_book_turn',params);
+    else {const queue=window.nioquantAnalyticsQueue||=[];if(queue.length<100)queue.push(['lamp_book_turn',params]);}
+  }catch{/* Analytics never interrupts page turning. */}
+}
 export function bookPair(index,count,spread){return [index,...(spread?[(index+1)%count]:[])];}
 export function mountSceneBook(rail) {
   const pages=[...rail.children], media=matchMedia('(min-width:761px)'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -41,8 +55,8 @@ export function mountSceneBook(rail) {
     if(!busy)prefetch();
   }
   paint();media.addEventListener('change',()=>{if(!busy)paint();});
-  async function turn(direction,manual=false){
-    if(busy){if(manual){queuedTurn=direction;finishRequested=true;}return;}busy=true;finishRequested=false;
+  async function turn(direction,manual=false,method='auto'){
+    if(busy){if(manual){queuedTurn={direction,method};finishRequested=true;}return;}busy=true;finishRequested=false;
     const spread=media.matches,step=spread?2:1,next=(index+direction*step+pages.length)%pages.length;
     const oldPair=visiblePair(index),newPair=visiblePair(next);
     for(const i of newPair){hydrate(pages[i]);pages[i].querySelector('img').loading='eager';}
@@ -96,9 +110,10 @@ export function mountSceneBook(rail) {
       requestAnimationFrame(frame);
     });
     leaf.remove();rail.style.minHeight=previousMinHeight;if(stationary)stationary.classList.remove('book-stationary');busy=false;paint();postpone();
-    if(queuedTurn){const pending=queuedTurn;queuedTurn=0;turn(pending,true);}
+    trackBookTurn(bookTurnMetrics({manual,method,spread,direction,from:oldPair.map(i=>pages[i].querySelector('[data-scene]').dataset.scene),to:newPair.map(i=>pages[i].querySelector('[data-scene]').dataset.scene),index:next}));
+    if(queuedTurn){const pending=queuedTurn;queuedTurn=0;turn(pending.direction,true,pending.method);}
   }
-  rail.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;held=true;postpone();gesture={id:e.pointerId,x:e.clientX,y:e.clientY,horizontal:false};},{passive:true});
+  rail.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;held=true;postpone();gesture={pointerType:e.pointerType,id:e.pointerId,x:e.clientX,y:e.clientY,horizontal:false};},{passive:true});
   rail.addEventListener('pointermove',e=>{
     if(!gesture||gesture.id!==e.pointerId)return;
     postpone();
@@ -106,7 +121,7 @@ export function mountSceneBook(rail) {
     if(!gesture.horizontal&&Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){gesture=undefined;return;}
     if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){gesture.horizontal=true;rail.setPointerCapture(e.pointerId);}
   },{passive:true});
-  rail.addEventListener('pointerup',e=>{held=touchCount>0;postpone();if(!gesture||gesture.id!==e.pointerId)return;const dx=media.matches?e.clientX-gesture.x:e.clientY-gesture.y;if(gesture.horizontal){suppressUntil=performance.now()+500;if(Math.abs(dx)>22)turn(dx<0?1:-1,true);}gesture=undefined;});
+  rail.addEventListener('pointerup',e=>{held=touchCount>0;postpone();if(!gesture||gesture.id!==e.pointerId)return;const dx=media.matches?e.clientX-gesture.x:e.clientY-gesture.y;if(gesture.horizontal){suppressUntil=performance.now()+500;if(Math.abs(dx)>22)turn(dx<0?1:-1,true,gesture.pointerType==='mouse'?'mouse_drag':gesture.pointerType==='pen'?'pen_swipe':'touch_swipe');}gesture=undefined;});
   rail.addEventListener('pointercancel',()=>{gesture=undefined;held=touchCount>0;postpone();});
   window.addEventListener('pointerup',()=>{held=touchCount>0;postpone();},{passive:true});
   rail.addEventListener('touchstart',e=>{touchCount=e.touches.length;held=true;postpone();},{passive:true});
@@ -119,6 +134,6 @@ export function mountSceneBook(rail) {
     if(busy||held||!visible||document.hidden||reduced.matches||document.querySelector('dialog[open]')){postpone();return;}
     if(performance.now()>=nextTurnAt){postpone();turn(1);}
   },100);
-  rail.addEventListener('wheel',e=>{postpone();if(e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();if(performance.now()>wheelUntil&&Math.abs(e.deltaX)>8){wheelUntil=performance.now()+1400;turn(e.deltaX>0?1:-1,true);}},{passive:false});
-  rail.addEventListener('keydown',e=>{postpone();if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowRight'?1:-1,true);}});
+  rail.addEventListener('wheel',e=>{postpone();if(e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();if(performance.now()>wheelUntil&&Math.abs(e.deltaX)>8){wheelUntil=performance.now()+1400;turn(e.deltaX>0?1:-1,true,'trackpad_scroll');}},{passive:false});
+  rail.addEventListener('keydown',e=>{postpone();if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowRight'?1:-1,true,'keyboard');}});
 }

@@ -23,14 +23,14 @@ const events = new Set([
   'section_navigation', 'section_anchor_copy', 'content_toggle', 'copy_code', 'theme_change',
   'menu_toggle', 'preview_playback', 'button_click', 'inquiry_form_start', 'inquiry_form_complete',
   'inquiry_form_abandon', 'inquiry_submit_attempt', 'inquiry_validation_error', 'inquiry_submit_blocked',
-  'inquiry_send_started', 'inquiry_send_error', 'generate_lead', 'inquiry_item_lead', 'light_compare', 'lamp_gallery', 'lamp_colour_select', 'lamp_notification_toggle', 'lamp_notification_clear', 'lamp_overview_toggle', 'lamp_notify_click'
+  'inquiry_send_started', 'inquiry_send_error', 'generate_lead', 'inquiry_item_lead', 'light_compare', 'lamp_gallery', 'lamp_colour_select', 'lamp_notification_toggle', 'lamp_notification_clear', 'lamp_overview_toggle', 'lamp_notify_click', 'lamp_book_turn'
 ]);
 const stringKeys = new Set([
   'page_type', 'page_path', 'app_id', 'catalog_item_id', 'catalog_item_kind', 'item_category', 'license_type', 'link_location',
-  'section_id', 'destination', 'legacy_event', 'control_id', 'content_id', 'content_type', 'state',
+  'book_layout', 'screen_size', 'direction', 'axis', 'from_scenes', 'to_scenes', 'section_id', 'destination', 'legacy_event', 'control_id', 'content_id', 'content_type', 'state',
   'colour_part', 'selected_colour', 'variant_id', 'previous_variant_id', 'base_colour', 'shade_colour', 'method', 'form_id', 'field_id', 'reason', 'error_type', 'item_list_id', 'item_list_name', 'form_stage'
 ]);
-const numberKeys = new Set(['item_count', 'service_count', 'concept_count', 'product_count', 'http_status', 'position', 'image_index']);
+const numberKeys = new Set(['item_count', 'service_count', 'concept_count', 'product_count', 'http_status', 'position', 'image_index', 'page_index']);
 const token = value => typeof value === 'string' && /^[a-zA-Z0-9_./ -]{1,100}$/.test(value) ? value : undefined;
 const canonicalPath = path => path.replace(/\/index\.html$/, '/');
 export function pageType(path) {

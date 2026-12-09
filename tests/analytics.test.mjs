@@ -276,3 +276,10 @@ test('lamp events use canonical colours and exclude unknown variants and private
   assert.equal(unknown.selected_colour, undefined);
   for (const name of ['lamp_overview_toggle','lamp_notify_click','lamp_notification_clear']) assert(sanitizeEvent(name, {state:'open'}));
 });
+
+test('book turn event retains reporting dimensions without private fields',()=>{
+ const event=sanitizeEvent('lamp_book_turn',{method:'touch_swipe',book_layout:'spiral',screen_size:'small',direction:'next',axis:'vertical',from_scenes:'staircase',to_scenes:'home-office',page_index:2,email:'private@example.com',clientX:40});
+ assert.equal(event.method,'touch_swipe');assert.equal(event.book_layout,'spiral');
+ assert.equal(event.to_scenes,'home-office');assert.equal(event.page_index,2);
+ assert.equal(event.email,undefined);assert.equal(event.clientX,undefined);
+});

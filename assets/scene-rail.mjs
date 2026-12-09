@@ -1,4 +1,4 @@
-import { mountSceneBook } from './scene-book.mjs?v=20261209-stable-turn-155';
+import { mountSceneBook } from './scene-book.mjs?v=20261209-book-events-156';
 export function resumeSpeed(current, target, elapsed) {
   return current + (target-current) * (1-Math.exp(-elapsed/650));
 }
