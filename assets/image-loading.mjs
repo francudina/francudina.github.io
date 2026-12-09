@@ -1,3 +1,4 @@
+import './touch-image-preview.mjs?v=20261209-scene-preview-106';
 // Images never gate page initialization. Native lazy loading works without JS.
 export function watchImages(root = document) {
   const watched = new WeakSet();

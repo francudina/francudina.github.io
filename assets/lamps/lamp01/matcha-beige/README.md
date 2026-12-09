@@ -29,3 +29,22 @@ The night living-room version reduces the lamp by approximately 20% relative to 
 | 8 | Reading corner |
 
 Responsive versions keep the same number, followed by their export width.
+
+## Additional evening scenes
+
+Generated lifestyle illustrations matching the original bedroom and reading scenes. They are illustrative interiors, not photographs of installed products. Responsive exports preserve the generated framing.
+
+| Number | Scene | Generated source in `generated_images/` |
+| --- | --- | --- |
+| 9 | vinyl | `exec-21f251cc-acce-461e-bb02-45d1b77986e6.png` |
+| 10 | rainy-window | `exec-6fded796-34bc-4aba-b224-fcd1fe6dead6.png` |
+| 11 | home-office | `exec-6934e60c-109b-4253-8db8-464b1d8c3be3.png` |
+| 12 | kitchen | `exec-a553b669-acdd-4919-ab9d-4880f66db191.png` |
+| 13 | staircase | `exec-4e1c92b0-5540-4bbb-9407-47fe3c0a4712.png` |
+
+### Scene colour variants
+
+Rainy window: olive-white; office: brown-white; kitchen: white-yellow. Versioned exports preserve earlier illustrations.
+- `10-olive-white-v2`: `exec-82a2a50c-b20e-4b80-91c2-96ee9c472f82.png` (image edit preserving the room).
+- `11-brown-white-v2`: `exec-3a8e426a-f799-4931-87b3-f4aac9fc87e3.png` (image edit preserving the room).
+- `12-white-yellow-v2`: `exec-ea36fde5-8d4f-415e-bc6c-25777aa3dc1c.png` (image edit preserving the room).

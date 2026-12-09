@@ -56,11 +56,12 @@ if (heroPhoto) {
 // Some browsers/proxies cannot decode a selected modern source. Keep JPEG usable.
 document.querySelectorAll('picture img').forEach(image => {
   const fallback = () => {
+    if (!image.getAttribute('src') || image.hasAttribute('data-src')) return;
     image.closest('picture')?.querySelectorAll('source').forEach(source => source.remove());
     image.src = image.getAttribute('src');
   };
   image.addEventListener('error', fallback, { once:true });
-  if (image.complete && !image.naturalWidth) fallback();
+  if (image.getAttribute('src') && !image.hasAttribute('data-src') && image.complete && !image.naturalWidth) fallback();
 });
 function track(name, params = {}) {
   try {
