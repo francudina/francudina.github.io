@@ -40,3 +40,17 @@ test('embedded browsers can generate valid UUID v4 IDs without randomUUID', asyn
   for (const id of ids) assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   assert.equal(createRequestId({randomUUID:()=> 'native-id'}), 'native-id');
 });
+
+test('provider diagnostics reach analytics as bounded categories without private error text', async () => {
+  const { mailFailureLabels } = await import('../assets/mail-client.mjs');
+  const send = createInquirySender('https://example.com', {
+    uuid:() => 'test-id',
+    fetcher:async () => Response.json({ok:false,error:'private provider text visitor@example.com',errorStage:'provider',errorCode:'provider_rate_limit'}, {status:502})
+  });
+  await assert.rejects(send({}, 'token'), error => {
+    assert.deepEqual(mailFailureLabels(error), {error_stage:'provider',reason:'provider_rate_limit'});
+    assert.equal(error.status,502);
+    return true;
+  });
+  assert.deepEqual(mailFailureLabels({errorStage:'visitor@example.com',errorCode:'private message',failureType:'untrusted'}), {error_stage:'server',reason:'unknown'});
+});

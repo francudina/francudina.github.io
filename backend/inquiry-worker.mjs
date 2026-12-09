@@ -119,7 +119,14 @@ export default {
       'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Vary': 'Origin',
       ...(acceptedOrigin ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' } : {})
     };
-    const respond = (status, body) => new Response(JSON.stringify(body), { status, headers });
+    const respond = (status, body) => {
+      if (body.ok === false) {
+        const defaults = {400:['validation','invalid_payload'],403:['origin','origin_rejected'],405:['request','method_rejected'],415:['request','content_type_rejected'],429:['rate_limit','daily_limit'],503:['configuration','service_unavailable'],502:['provider','provider_unconfirmed']};
+        const [errorStage,errorCode] = defaults[status] || ['server','unknown'];
+        body = {errorStage,errorCode,...body};
+      }
+      return new Response(JSON.stringify(body), { status, headers });
+    };
     if (!acceptedOrigin) return respond(403, { ok: false, error: 'Origin not allowed.' });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     if (request.method !== 'POST') return respond(405, { ok: false, error: 'Use POST.' });
@@ -136,16 +143,16 @@ export default {
     try {
       const hostname = new URL(origin).hostname;
       if (!await verifyTurnstile(data.turnstileToken, env.TURNSTILE_SECRET_KEY, remoteip, hostname)) {
-        return respond(400, { ok: false, error: 'Verification failed. Please try again.' });
+        return respond(400, { ok: false, errorStage:'verification', errorCode:'verification_rejected', error: 'Verification failed. Please try again.' });
       }
-    } catch { return respond(503, { ok: false, error: 'Verification is temporarily unavailable. Please try again.' }); }
+    } catch { return respond(503, { ok: false, errorStage:'verification', errorCode:'verification_unavailable', error: 'Verification is temporarily unavailable. Please try again.' }); }
     try {
       const day = new Date().toISOString().slice(0, 10);
       const id = env.DAILY_IP_LIMITER.idFromName(`${day}:${remoteip || 'unknown'}`);
       const limit = await env.DAILY_IP_LIMITER.get(id).fetch('https://daily-ip-limiter/consume', { method: 'POST' });
       if (limit.status === 429) return respond(429, { ok: false, error: 'This address has reached the limit of 3 inquiries today. Please try again tomorrow.' });
       if (!limit.ok) throw new Error('Limiter failure');
-    } catch { return respond(503, { ok: false, error: 'Online sending is temporarily unavailable. Please try again.' }); }
+    } catch { return respond(503, { ok: false, errorStage:'rate_limit', errorCode:'limiter_unavailable', error: 'Online sending is temporarily unavailable. Please try again.' }); }
     const email = buildEmail(inquiry, env.MAIL_FROM);
     // Same UUID + canonical payload means retries cannot create duplicate emails within Resend's 24h window.
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(email)));
@@ -156,9 +163,9 @@ export default {
         headers: { 'Authorization': `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': `nioquant-${inquiry.requestId}-${fingerprint}` },
         body: JSON.stringify(email), signal: AbortSignal.timeout(15000)
       });
-      const result = await response.json();
-      if (!response.ok || typeof result.id !== 'string') return respond(502, { ok: false, error: 'Sending could not be confirmed. Please retry.' });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || typeof result?.id !== 'string') return respond(502, { ok: false, errorStage:'provider', errorCode:!response.ok ? ({401:'provider_auth',403:'provider_forbidden',429:'provider_rate_limit'}[response.status] || (response.status >= 500 ? 'provider_unavailable' : 'provider_rejected')) : 'provider_unconfirmed', error: 'Sending could not be confirmed. Please retry.' });
       return respond(200, { ok: true });
-    } catch { return respond(502, { ok: false, error: 'Sending could not be confirmed. Please retry.' }); }
+    } catch (error) { return respond(502, { ok:false, errorStage:'provider', errorCode:error?.name === 'TimeoutError' ? 'provider_timeout' : 'provider_network', error:'Sending could not be confirmed. Please retry.' }); }
   }
 };

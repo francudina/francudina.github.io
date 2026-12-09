@@ -1,3 +1,4 @@
+import { mailFailureLabels } from './mail-client.mjs?v=20261209-mail-diagnostics';
 import { catalog, normalizeSelection } from './catalog.mjs?v=20261208-lamps';
 
 // Keep public catalog choices separate from the private mail payload.
@@ -38,9 +39,9 @@ export function createInquiryTracker(track, { formId = 'inquiry', location = 'co
     },
     blocked(reason) { emit('inquiry_submit_blocked', { reason }); },
     sending(values) { stage = 'sending'; emit('inquiry_send_started', selectionMetrics(values)); },
-    failed(errorType, status = 0) {
+    failed(errorType, status = 0, error = {}) {
       stage = 'send_error';
-      emit('inquiry_send_error', { error_type:errorType, http_status:status });
+      emit('inquiry_send_error', { error_type:errorType, http_status:status, ...mailFailureLabels(error) });
     },
     confirmed(values, response, result) {
       // A button click, blocked request or unconfirmed response is never a lead.

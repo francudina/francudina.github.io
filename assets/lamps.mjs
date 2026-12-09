@@ -1,7 +1,7 @@
 import { lampNotificationStorageKey, loadLampNotifications, saveLampNotifications, onLampNotificationsChange } from './lamp-notification-store.mjs?v=20261208-list-sync-85';
 import { lampVariants } from './lamp-variants.mjs?v=20261208-matcha-white-order-53';
-import { createInquirySender, loadTurnstile } from './mail-client.mjs?v=20261208-browser-fix-98';
-import { createInquiryTracker } from './inquiry-analytics.mjs?v=20261208-lamps';
+import { createInquirySender, loadTurnstile } from './mail-client.mjs?v=20261209-mail-diagnostics';
+import { createInquiryTracker } from './inquiry-analytics.mjs?v=20261209-mail-diagnostics';
 import { inquiryEndpoint, turnstileSiteKey } from './site-config.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -658,7 +658,7 @@ if (form) {
       }, 5000);
       // The separate custom inquiry list is unchanged.
     } catch (error) {
-      analytics.failed(error.failureType || 'network', error.status || 0);
+      analytics.failed(error.failureType || 'network', error.status || 0, error);
       status.dataset.kind = 'error';
       status.textContent = error.name === 'TimeoutError' ? 'Sending took too long. Your details are still here. Please retry.' : `${error.message || 'Sending could not be confirmed.'} Your details are still here. Please retry, or email info@nioquant.com.`;
       if (widget !== undefined) window.turnstile?.reset(widget);

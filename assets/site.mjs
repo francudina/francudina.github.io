@@ -3,8 +3,8 @@ import { loadLampNotifications, saveLampNotifications, onLampNotificationsChange
 import { mountSiteHeader } from './site-header.mjs?v=20261208-nav-trim-81';
 import { mountSiteFooter } from './site-footer.mjs?v=20261208-nav-trim-81';
 import { catalog, storageKey, normalizeSelection, selectionLines } from './catalog.mjs?v=20261208-lamps';
-import { selectionMetrics, createInquiryTracker } from './inquiry-analytics.mjs?v=20261208-lamps';
-import { createInquirySender, loadTurnstile } from './mail-client.mjs?v=20261208-browser-fix-98';
+import { selectionMetrics, createInquiryTracker } from './inquiry-analytics.mjs?v=20261209-mail-diagnostics';
+import { createInquirySender, loadTurnstile } from './mail-client.mjs?v=20261209-mail-diagnostics';
 import * as siteConfig from './site-config.mjs';
 
 mountSiteHeader();
@@ -412,7 +412,7 @@ if (form) {
       $('#successPanel').hidden = false;
       $('#successTitle').focus();
     } catch (error) {
-      analytics.failed(error.failureType || 'network', error.status || 0);
+      analytics.failed(error.failureType || 'network', error.status || 0, error);
       status.dataset.kind = 'error';
       status.textContent = error.name === 'TimeoutError'
         ? 'Sending took too long. Your list and message are still here. Retry to check this same inquiry.'

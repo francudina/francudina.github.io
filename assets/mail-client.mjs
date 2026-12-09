@@ -1,3 +1,9 @@
+export function mailFailureLabels(error = {}) {
+  const stages = ['validation','origin','request','rate_limit','configuration','verification','provider','server','network'];
+  const codes = ['invalid_payload','origin_rejected','method_rejected','content_type_rejected','daily_limit','service_unavailable','provider_unconfirmed','verification_rejected','verification_unavailable','limiter_unavailable','provider_auth','provider_forbidden','provider_rate_limit','provider_unavailable','provider_rejected','provider_timeout','provider_network'];
+  return { error_stage:stages.includes(error.errorStage) ? error.errorStage : (['network','timeout'].includes(error.failureType) ? 'network' : 'server'), reason:codes.includes(error.errorCode) ? error.errorCode : (['network','timeout','validation','verification','rate_limit','server','invalid_response'].includes(error.failureType) ? error.failureType : 'unknown') };
+}
+
 // UUID v4 fallback for embedded browsers without crypto.randomUUID.
 export function createRequestId(cryptoApi = globalThis.crypto) {
   if (typeof cryptoApi?.randomUUID === 'function') return cryptoApi.randomUUID();
@@ -37,6 +43,7 @@ export function createInquirySender(endpoint, { fetcher = (...args) => fetch(...
     if (!response.ok || result?.ok !== true) {
       const error = new Error(typeof result?.error === 'string' ? result.error : 'Sending could not be confirmed. Please try again.');
       error.status = response.status;
+      Object.assign(error, {errorStage:result?.errorStage, errorCode:result?.errorCode});
       error.failureType = response.ok ? 'invalid_response' : ({ 400:'validation', 403:'verification', 429:'rate_limit' }[response.status] || 'server');
       throw error;
     }

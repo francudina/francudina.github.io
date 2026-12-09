@@ -30,7 +30,7 @@ const events = new Set([
 const stringKeys = new Set([
   'release_id', 'return_bucket', 'first_action', 'previous_action', 'performance_metric', 'resource_type', 'measurement_version', 'page_type', 'page_path', 'app_id', 'catalog_item_id', 'catalog_item_kind', 'item_category', 'license_type', 'link_location',
   'book_layout', 'screen_size', 'direction', 'axis', 'from_scenes', 'to_scenes', 'section_id', 'destination', 'legacy_event', 'control_id', 'content_id', 'content_type', 'state',
-  'colour_part', 'selected_colour', 'variant_id', 'previous_variant_id', 'base_colour', 'shade_colour', 'method', 'form_id', 'field_id', 'reason', 'error_type', 'item_list_id', 'item_list_name', 'form_stage'
+  'colour_part', 'selected_colour', 'variant_id', 'previous_variant_id', 'base_colour', 'shade_colour', 'method', 'form_id', 'field_id', 'reason', 'error_type', 'error_stage', 'item_list_id', 'item_list_name', 'form_stage'
 ]);
 const numberKeys = new Set(['journey_step', 'metric_value', 'active_seconds', 'scroll_percent', 'item_count', 'service_count', 'concept_count', 'product_count', 'http_status', 'position', 'image_index', 'page_index']);
 const token = value => typeof value === 'string' && /^[a-zA-Z0-9_./ -]{1,100}$/.test(value) ? value : undefined;
