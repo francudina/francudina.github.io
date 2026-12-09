@@ -5,7 +5,7 @@ export function watchImages(root = document) {
   const animations = new WeakMap();
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   function reveal(image) {
-    if (!image.naturalWidth || image.closest('.hero-image')) return;
+    if (!image.naturalWidth || image.closest('.hero-image,.scene-book')) return;
     const source = image.currentSrc || image.src;
     if (image.dataset.revealedSource === source) return;
     image.dataset.revealedSource = source;

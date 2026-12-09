@@ -64,7 +64,13 @@ export function mountSceneBook(rail) {
       content.querySelectorAll('a').forEach(n=>n.tabIndex=-1);
       surface.append(content);
     }
-    leaf.append(front,back);rail.append(leaf);
+    leaf.style.transform=spread?'rotateY(0deg)':'rotateX(0deg)';
+    leaf.append(front,back);
+    const previousMinHeight=rail.style.minHeight;
+    rail.style.minHeight=`${rail.getBoundingClientRect().height}px`;
+    rail.append(leaf);
+    // Composite the outgoing sheet before changing the page beneath it.
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     // Underneath the turning sheet, keep the old stationary side until the
     // printed reverse lands. No content replacement on the turning sheet.
     const stationary=spread?pages[direction>0?oldPair[0]:oldPair[1]]:null;
@@ -89,7 +95,7 @@ export function mountSceneBook(rail) {
       }
       requestAnimationFrame(frame);
     });
-    leaf.remove();if(stationary)stationary.classList.remove('book-stationary');busy=false;paint();postpone();
+    leaf.remove();rail.style.minHeight=previousMinHeight;if(stationary)stationary.classList.remove('book-stationary');busy=false;paint();postpone();
     if(queuedTurn){const pending=queuedTurn;queuedTurn=0;turn(pending,true);}
   }
   rail.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;held=true;postpone();gesture={id:e.pointerId,x:e.clientX,y:e.clientY,horizontal:false};},{passive:true});
