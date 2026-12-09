@@ -24,7 +24,7 @@ Image preparation requires Pillow; `--variant matcha-white` processes just that 
 
 The manifest builder discovers available folders and exports `assets/lamp-variants.mjs`, shared by the browser and mail Worker. Publish the manifest and web exports together. Folder discovery runs during preparation because GitHub Pages serves static files.
 
-Scene originals and provenance are described in [the asset notes](assets/lamps/lamp01/matcha-beige/README.md). Source images are retained in `generated_images/`.
+Scene originals and provenance are described in [the asset notes](assets/lamps/lamp01/matcha-beige/README.md). Source images are retained in `assets/lamps/lamp01/scene-sources/`.
 
 ## Shared header and footer
 
