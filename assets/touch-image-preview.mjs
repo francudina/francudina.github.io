@@ -5,6 +5,16 @@ export function mountTouchImagePreview(doc = document) {
   let dialog;
   let previousOverflow;
   let returnFocus;
+  let images = [];
+  let imageIndex = 0;
+  let arrows = [];
+  function showImage(index) {
+    imageIndex = (index + images.length) % images.length;
+    const image = images[imageIndex];
+    const photo = dialog.querySelector('img');
+    photo.src = image.src;
+    photo.alt = image.alt;
+  }
   const cancel = () => { if (pending) clearTimeout(pending.timer); pending = undefined; };
   function open(image) {
     if (!dialog) {
@@ -15,8 +25,39 @@ export function mountTouchImagePreview(doc = document) {
       close.type = 'button'; close.className = 'touch-preview-close';
       close.setAttribute('aria-label', 'Close image preview'); close.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
       const photo = doc.createElement('img');
-      photo.decoding = 'async'; photo.loading = 'eager';
-      dialog.append(photo, close);
+      photo.decoding = 'sync'; photo.loading = 'eager'; photo.draggable = false;
+      const frame = doc.createElement('div');
+      frame.className = 'lightbox-photo-frame';
+      arrows = [-1, 1].map(step => {
+        const arrow = doc.createElement('button');
+        arrow.type = 'button';
+        arrow.className = `lightbox-arrow lightbox-arrow-${step < 0 ? 'prev' : 'next'}`;
+        arrow.textContent = step < 0 ? '‹' : '›';
+        arrow.setAttribute('aria-label', step < 0 ? 'Previous image' : 'Next image');
+        arrow.addEventListener('click', () => showImage(imageIndex + step));
+        return arrow;
+      });
+      frame.append(photo, ...arrows);
+      dialog.append(frame, close);
+      let start;
+      photo.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        start = { id:event.pointerId, x:event.clientX, y:event.clientY };
+        photo.setPointerCapture(event.pointerId);
+      });
+      photo.addEventListener('pointerup', event => {
+        if (!start || start.id !== event.pointerId) return;
+        const dx = event.clientX - start.x, dy = event.clientY - start.y;
+        start = undefined;
+        if (images.length > 1 && Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy) * 1.2) showImage(imageIndex + (dx < 0 ? 1 : -1));
+      });
+      for (const name of ['pointercancel', 'lostpointercapture']) photo.addEventListener(name, () => { start = undefined; });
+      dialog.addEventListener('keydown', event => {
+        if (images.length > 1 && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+          event.preventDefault();
+          showImage(imageIndex + (event.key === 'ArrowRight' ? 1 : -1));
+        }
+      });
       doc.body.append(dialog);
       close.addEventListener('click', () => dialog.close());
       dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
@@ -25,9 +66,14 @@ export function mountTouchImagePreview(doc = document) {
         returnFocus?.focus?.({ preventScroll:true });
       });
     }
-    const photo = dialog.querySelector('img');
-    photo.src = image.currentSrc || image.src;
-    photo.alt = image.alt || 'Enlarged image';
+    const scene = image.closest?.('a.scene-image');
+    const scenes = scene ? [...doc.querySelectorAll('#sceneRail a.scene-image[data-scene]')] : [];
+    const uniqueScenes = scenes.filter((item, index) => scenes.findIndex(other => other.dataset.scene === item.dataset.scene) === index);
+    images = uniqueScenes.length ? uniqueScenes.map(item => ({ src:item.href, alt:item.querySelector('img')?.alt || 'Enlarged image' })) : [{ src:image.currentSrc || image.src, alt:image.alt || 'Enlarged image' }];
+    const selected = scene ? uniqueScenes.findIndex(item => item.dataset.scene === scene.dataset.scene) : 0;
+    images.forEach(item => { const preload = doc.createElement('img'); preload.src = item.src; });
+    showImage(Math.max(0, selected));
+    arrows.forEach(arrow => { arrow.hidden = images.length < 2; });
     returnFocus = doc.activeElement;
     previousOverflow = doc.body.style.overflow;
     doc.body.style.overflow = 'hidden';
@@ -54,9 +100,11 @@ export function mountTouchImagePreview(doc = document) {
     const rect = image.getBoundingClientRect();
     if (rect.width < 100 || rect.height < 100 || typeof HTMLDialogElement === 'undefined') return;
     pending = { id:event.pointerId, x:event.clientX, y:event.clientY, image, timer:setTimeout(() => {
-      suppressed = { until:Date.now()+2000 };
       cancel();
-      open(image);
+      // Gallery holds must open its swipeable gallery, just like a regular tap.
+      if (frame?.matches?.('[data-photo]')) frame.click();
+      else open(image);
+      suppressed = { until:Date.now()+2000 };
     }, 450) };
   }, { passive:true });
   doc.addEventListener('pointermove', event => {

@@ -1,11 +1,11 @@
-import './touch-image-preview.mjs?v=20261209-scene-preview-106';
+import './touch-image-preview.mjs?v=20261209-instant-preview-161';
 // Images never gate page initialization. Native lazy loading works without JS.
 export function watchImages(root = document) {
   const watched = new WeakSet();
   const animations = new WeakMap();
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   function reveal(image) {
-    if (!image.naturalWidth || image.closest('.hero-image,.scene-book')) return;
+    if (!image.naturalWidth || image.closest('.hero-image,.scene-book,dialog')) return;
     const source = image.currentSrc || image.src;
     if (image.dataset.revealedSource === source) return;
     image.dataset.revealedSource = source;
@@ -18,6 +18,7 @@ export function watchImages(root = document) {
   function watch(image) {
     if (watched.has(image)) return;
     watched.add(image);
+    if (image.closest('dialog')) return;
     image.decoding = 'async';
     // Hero and brand marks are immediately visible and must not wait for scrolling.
     if (!image.closest('.hero-image,.nav-logo,.footer-brand') && image.fetchPriority !== 'high') image.loading = 'lazy';

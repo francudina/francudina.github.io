@@ -497,7 +497,6 @@ $('#notificationSelectionStatus')?.addEventListener('click', event => {
 const gallery = $('#lampGallery');
 if (gallery) {
   let activePhotos = [];
-  let lightboxVariant = displayedVariant;
   const photos = () => activePhotos;
   const dialog = $('#lampLightbox');
   let photoIndex = 0;
@@ -505,9 +504,8 @@ if (gallery) {
   function showPhoto(index) {
     photoIndex = (index + photos().length) % photos().length;
     const image = $('#lightboxImage');
-    image.src = `${lightboxVariant.images[photoIndex % lightboxVariant.images.length]}?v=numbered-display-7`;
+    image.src = photos()[photoIndex].href;
     image.alt = photos()[photoIndex].querySelector('img').alt;
-    $('#lightboxCount').textContent = `${String(photoIndex + 1).padStart(2, '0')} / ${String(photos().length).padStart(2, '0')}`;
   }
   $('#details').addEventListener('click', event => {
     const photo = event.target.closest('[data-photo]');
@@ -515,7 +513,7 @@ if (gallery) {
     const row = photo.closest('.variant-row');
     const group = row?.querySelector('.variant-photo-grid') || gallery;
     activePhotos = [...group.querySelectorAll('[data-photo]')];
-    lightboxVariant = row ? lampVariants.find(v => v.id === row.dataset.variant) : displayedVariant;
+    activePhotos.forEach(photo => { const preload = document.createElement('img'); preload.src = photo.href; });
     const i = photos().indexOf(photo);
     if (!dialog?.showModal || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
@@ -527,8 +525,26 @@ if (gallery) {
   });
   $('#lightboxClose')?.addEventListener('click', () => dialog.close());
   dialog?.addEventListener('close', () => { document.body.style.overflow = previousOverflow || ''; });
-  dialog?.addEventListener('click', event => { if (event.target === dialog) { const box = dialog.getBoundingClientRect(); if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close(); } });
-  document.querySelectorAll('[data-lightbox-step]').forEach(button => button.addEventListener('click', () => showPhoto(photoIndex + Number(button.dataset.lightboxStep))));
+  dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog?.querySelectorAll('[data-lightbox-step]').forEach(button => button.addEventListener('click', () => showPhoto(photoIndex + Number(button.dataset.lightboxStep))));
+  const lightboxImage = $('#lightboxImage');
+  let swipeStart;
+  lightboxImage?.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    swipeStart = { x:event.clientX, y:event.clientY, id:event.pointerId };
+    lightboxImage.setPointerCapture(event.pointerId);
+  });
+  lightboxImage?.addEventListener('pointerup', event => {
+    if (!swipeStart || event.pointerId !== swipeStart.id) return;
+    const dx = event.clientX - swipeStart.x;
+    const dy = event.clientY - swipeStart.y;
+    swipeStart = undefined;
+    if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      showPhoto(photoIndex + (dx < 0 ? 1 : -1));
+    }
+  });
+  lightboxImage?.addEventListener('pointercancel', () => { swipeStart = undefined; });
+  lightboxImage?.addEventListener('lostpointercapture', () => { swipeStart = undefined; });
   dialog?.addEventListener('keydown', event => { if (['ArrowLeft', 'ArrowRight'].includes(event.key)) { event.preventDefault(); showPhoto(photoIndex + (event.key === 'ArrowRight' ? 1 : -1)); } });
 }
 

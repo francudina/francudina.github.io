@@ -7,7 +7,7 @@ function setup() {
   const handlers = {}, timers = new Map(); let timerId=0, opens=0;
   const photo = {};
   const dialog = { open:false, setAttribute(){}, append(){}, addEventListener(){}, querySelector:()=>photo, showModal(){this.open=true;opens++;} };
-  const doc = { activeElement:null, body:{style:{},append(){}}, addEventListener(name,fn,options){if(name==='click' && !options) handlers.sceneClick=fn; else handlers[name]=fn;},createElement(tag){return tag==='dialog'?dialog:{setAttribute(){},addEventListener(){}};} };
+  const doc = { activeElement:null, body:{style:{},append(){}}, addEventListener(name,fn,options){if(name==='click' && !options) handlers.sceneClick=fn; else handlers[name]=fn;},createElement(tag){return tag==='dialog'?dialog:{setAttribute(){},addEventListener(){},append(){}};} };
   const image = {naturalWidth:1000,currentSrc:'photo.webp',alt:'Lamp',closest:()=>null,getBoundingClientRect:()=>({width:200,height:250})};
   // Gallery images have pointer-events:none: the link is the event target.
   const link = {closest:selector=>selector==='main img'?null:link,querySelector:()=>image};
