@@ -6,6 +6,21 @@ import { inquiryEndpoint, turnstileSiteKey } from './site-config.mjs';
 
 const $ = selector => document.querySelector(selector);
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const heroSection = document.querySelector('.lamp-hero');
+if (heroSection) {
+  const header = document.querySelector('[data-site-header]');
+  const fitHero = () => {
+    // Browser toolbars affect the visual viewport; pinch zoom should not resize content.
+    const viewport = window.visualViewport;
+    const height = viewport && viewport.scale === 1 ? viewport.height : window.innerHeight;
+    heroSection.style.setProperty('--hero-viewport', `${height}px`);
+    heroSection.style.setProperty('--hero-header', `${header?.getBoundingClientRect().height || 0}px`);
+  };
+  fitHero();
+  window.addEventListener('resize', fitHero, { passive:true });
+  window.visualViewport?.addEventListener('resize', fitHero, { passive:true });
+  if ('ResizeObserver' in window && header) new ResizeObserver(fitHero).observe(header);
+}
 const heroPhoto = document.querySelector('.hero-image img');
 if (heroPhoto) {
   const frame = heroPhoto.closest('.hero-image');

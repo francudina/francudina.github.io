@@ -602,3 +602,14 @@
 @media(max-width:760px){.launch-colour-controls{grid-template-columns:auto auto;justify-content:center}.launch-colour-controls>.colour-picker{grid-column:1/-1}.launch-colour-controls>.add-current-combination{grid-column:1;grid-row:2;justify-self:end}.launch-colour-controls>.notification-summary-clear{grid-column:2;grid-row:2;margin-left:0;justify-self:start}}
 
 .launch-colour-controls .notification-summary-clear{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 16px;border:1px solid var(--line,#dddcd5);border-radius:999px;background:transparent;color:var(--muted);transition:background .2s,color .2s,border-color .2s}.launch-colour-controls .notification-summary-clear svg{width:17px;height:17px;flex-shrink:0}.launch-colour-controls .notification-summary-clear span{font-size:13px;line-height:1.4}.launch-colour-controls .notification-summary-clear:hover{background:var(--accent-bg);color:var(--ink)}.launch-colour-controls .notification-summary-clear[hidden]{display:none}
+/* Reserve the Explore action inside the first viewport on every screen. */
+.lamp-hero{box-sizing:border-box;display:grid;grid-template-rows:minmax(0,1fr) auto auto;height:calc(var(--hero-viewport,100svh) - var(--hero-header,79px));min-height:0;padding:0 0 max(12px,env(safe-area-inset-bottom));overflow:hidden}
+.lamp-hero .hero-image{height:100%;min-height:0}
+.lamp-hero .hero-bottom{margin-top:clamp(12px,2vh,24px)}
+.lamp-hero .hero-explore{margin-top:16px;flex-shrink:0;justify-self:center}
+@media(max-width:960px){.lamp-hero{--hero-header:71px}.lamp-hero .hero-bottom{margin-top:12px}.lamp-hero .hero-explore{margin-top:12px}}
+@media(max-height:600px){.lamp-hero .hero-bottom h1{font-size:clamp(28px,6vh,42px);margin-top:6px}.lamp-hero .hero-bottom{margin-top:8px}.lamp-hero .hero-invitation{margin-top:8px}.lamp-hero .hero-explore{margin-top:8px;min-height:36px;padding:7px 16px}.lamp-hero .launch-badge{font-size:11px}.lamp-hero .hero-invitation .btn-primary{min-height:40px;padding:8px 14px;font-size:13px}.lamp-hero .hero-invitation p{font-size:12px}}
+/* Keep the design introduction closer to Explore Lamps. */
+.lamp-details{padding-top:64px}
+@media(max-width:760px){.lamp-details{padding-top:36px}}
+.hero-explore{gap:10px}

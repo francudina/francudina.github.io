@@ -9,3 +9,6 @@ backend/.env.*
 !backend/.env.example
 
 docs/
+
+# Local website research and planning
+/WEBSITE_IDEAS.md
