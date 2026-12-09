@@ -94,9 +94,10 @@ test('delegated click tracking counts once and leaves real list controls to stat
   assert.equal(downloads.length, 1);
   assert.equal(downloads[0][2].link_location, 'app_hero');
   assert.equal(downloads[0][2].page_path, '/software/');
+  const beforeIgnoredClick = eventEntries(win).length;
   element.matches = selector => selector.includes('[data-add]');
   listeners.click({ target:{ closest:() => element } });
-  assert.equal(eventEntries(win).length, 2); // Only page_view and the download.
+  assert.equal(eventEntries(win).length, beforeIgnoredClick); // Ignored controls must not add events.
 });
 
 test('analytics emits canonical public items and strips private payloads and URL queries', () => {

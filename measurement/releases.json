@@ -1,0 +1,9 @@
+[
+  {
+    "release_id": "20261209-growth-158",
+    "prepared_date": "2026-12-09",
+    "deployed_at": null,
+    "status": "prepared_not_deployed",
+    "changes": ["section and component attention", "scroll depth", "light comparison state and method", "first meaningful interaction and journey context", "browser-local returning visit context", "technical performance and categorized errors", "persistent internal traffic opt-out"]
+  }
+]

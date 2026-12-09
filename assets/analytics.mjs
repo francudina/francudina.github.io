@@ -1,3 +1,5 @@
+import { createGrowthTracker, startTechnicalTracking, releaseId } from './growth-analytics.mjs';
+import { startAttentionTracking } from './attention-analytics.mjs';
 import { lampVariants } from './lamp-variants.mjs';
 import { catalog, normalizeSelection, storageKey } from './catalog.mjs?v=20261208-lamps';
 
@@ -16,7 +18,7 @@ export const apps = {
   scanplan: ['ScanPlan', null]
 };
 const events = new Set([
-  'page_view', 'view_section', 'view_item_list', 'select_item', 'view_item', 'add_to_cart',
+  'visit_context', 'first_meaningful_interaction', 'site_error', 'site_performance', 'section_attention', 'component_view', 'component_attention', 'scroll_depth', 'page_view', 'view_section', 'view_item_list', 'select_item', 'view_item', 'add_to_cart',
   'remove_from_cart', 'view_cart', 'inquiry_list_clear', 'inquiry_list_open', 'inquiry_license_change',
   'model_preview_close', 'contact_click', 'contact_email_click', 'navigation_click', 'outbound_click',
   'social_click', 'app_download', 'tool_open', 'source_code_open', 'legal_open', 'image_open',
@@ -26,11 +28,11 @@ const events = new Set([
   'inquiry_send_started', 'inquiry_send_error', 'generate_lead', 'inquiry_item_lead', 'light_compare', 'lamp_gallery', 'lamp_colour_select', 'lamp_notification_toggle', 'lamp_notification_clear', 'lamp_overview_toggle', 'lamp_notify_click', 'lamp_book_turn'
 ]);
 const stringKeys = new Set([
-  'page_type', 'page_path', 'app_id', 'catalog_item_id', 'catalog_item_kind', 'item_category', 'license_type', 'link_location',
+  'release_id', 'return_bucket', 'first_action', 'previous_action', 'performance_metric', 'resource_type', 'measurement_version', 'page_type', 'page_path', 'app_id', 'catalog_item_id', 'catalog_item_kind', 'item_category', 'license_type', 'link_location',
   'book_layout', 'screen_size', 'direction', 'axis', 'from_scenes', 'to_scenes', 'section_id', 'destination', 'legacy_event', 'control_id', 'content_id', 'content_type', 'state',
   'colour_part', 'selected_colour', 'variant_id', 'previous_variant_id', 'base_colour', 'shade_colour', 'method', 'form_id', 'field_id', 'reason', 'error_type', 'item_list_id', 'item_list_name', 'form_stage'
 ]);
-const numberKeys = new Set(['item_count', 'service_count', 'concept_count', 'product_count', 'http_status', 'position', 'image_index', 'page_index']);
+const numberKeys = new Set(['journey_step', 'metric_value', 'active_seconds', 'scroll_percent', 'item_count', 'service_count', 'concept_count', 'product_count', 'http_status', 'position', 'image_index', 'page_index']);
 const token = value => typeof value === 'string' && /^[a-zA-Z0-9_./ -]{1,100}$/.test(value) ? value : undefined;
 const canonicalPath = path => path.replace(/\/index\.html$/, '/');
 export function pageType(path) {
@@ -144,8 +146,15 @@ export function bootAnalytics(win, doc) {
   const production = ['nioquant.com', 'www.nioquant.com'].includes(win.location.hostname);
   win.dataLayer = win.dataLayer || [];
   win.gtag = function () { win.dataLayer.push(arguments); };
+  const internalChoice = new URL(win.location.href).searchParams.get('analytics_internal');
+  let internal = internalChoice === '1';
+  try {
+    if (internalChoice === '1' || internalChoice === '0') win.localStorage.setItem('nioquant_analytics_internal', internalChoice);
+    internal = win.localStorage.getItem('nioquant_analytics_internal') === '1';
+  } catch { /* Explicit URL choice works even if storage is blocked. */ }
+  const growth = internal ? null : createGrowthTracker(win);
   const referrer = safeUrl(doc.referrer);
-  const context = { page_path:path, page_type:pageType(path), page_location:safeUrl(win.location.href), page_referrer:referrer };
+  const context = { release_id:releaseId, page_path:path, page_type:pageType(path), page_location:safeUrl(win.location.href), page_referrer:referrer };
   if (pageType(path) === 'app_detail') context.app_id = path.split('/')[1];
   // Preserve explicit campaign attribution without forwarding arbitrary query fields.
   const campaign = {};
@@ -167,7 +176,10 @@ export function bootAnalytics(win, doc) {
     try {
       const clean = sanitizeEvent(name, params, context);
       if (clean) {
-        win.gtag('event', name, { ...clean, transport_type:'beacon', ...(debug ? { debug_mode:true } : {}) });
+        const journey = internal ? {first:false, params:{}} : growth.observe(name, clean);
+        Object.assign(clean, journey.params);
+        if (!internal) win.gtag('event', name, { ...clean, transport_type:'beacon', ...(debug ? { debug_mode:true } : {}) });
+        if (journey.first && !internal) win.gtag('event', 'first_meaningful_interaction', { ...context, ...journey.params, section_id:clean.section_id, content_id:clean.content_id, transport_type:'beacon', ...(debug ? { debug_mode:true } : {}) });
         if (debugLog) {
           debugEvents.push({ event:name, ...clean });
           if (debugEvents.length > 100) debugEvents.shift();
@@ -176,12 +188,14 @@ export function bootAnalytics(win, doc) {
       }
     } catch { /* Analytics must never interfere with an interaction or an inquiry. */ }
   }
-  win.nioquantAnalytics = { track, production, measurementId };
+  win.nioquantAnalytics = { track, production, measurementId, internal, releaseId };
   win.gtag('js', new Date());
   win.gtag('config', measurementId, { send_page_view:false, page_location:context.page_location, page_referrer:context.page_referrer, ...campaign });
   // One page view per document, rather than every section-anchor history update.
   track('page_view');
-  if (production) {
+  const visit = internal ? null : growth.visit();
+  if (visit) track('visit_context', visit);
+  if (production && !internal) {
     const script = doc.createElement('script');
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
@@ -221,6 +235,8 @@ export function bootAnalytics(win, doc) {
       else if (element.id === 'backToTop') track('section_navigation', { ...params, content_id:'page_top' });
       else track('button_click', { ...params, control_id:element.id || element.classList[0] || 'button' });
     });
+    startAttentionTracking(win, doc, track);
+    startTechnicalTracking(win, doc, track);
     const appId = path.split('/')[1];
     if (pageType(path) === 'app_detail') track('view_item', { app_id:appId, items:analyticsItems([{ id:appId }]) });
     if (pageType(path) === 'contact') {

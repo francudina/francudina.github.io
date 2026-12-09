@@ -92,19 +92,25 @@ if (comparison && range) {
     range.value = String(Math.round(Math.max(0, Math.min(1, (event.clientX - box.left) / box.width)) * 100));
     paint();
   };
+  const reportLight = (method) => {
+    const position = Number(range.value);
+    track('light_compare', { section_id:'atmosphere', content_id:'lightComparison', position, method, state:position === 0 ? 'on' : position === 100 ? 'off' : 'mixed' });
+  };
+  let pointerMethod = 'mouse_drag';
   const chooseLight = position => {
     range.value = String(position);
     paint();
-    track('light_compare', { section_id:'atmosphere', position, method:'label' });
+    reportLight('label');
   };
   off.addEventListener('click', () => chooseLight(100));
   on.addEventListener('click', () => chooseLight(0));
   range.addEventListener('input', paint);
-  range.addEventListener('change', () => track('light_compare', { section_id:'atmosphere', position:Number(range.value) }));
+  range.addEventListener('change', () => { if (pointer === undefined) reportLight('keyboard'); });
   range.addEventListener('pointerdown', event => {
     if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
     event.preventDefault();
     range.focus({ preventScroll:true });
+    pointerMethod = event.pointerType === 'touch' ? 'touch_drag' : event.pointerType === 'pen' ? 'pen_drag' : 'mouse_drag';
     pointer = event.pointerId;
     range.setPointerCapture(pointer);
     paintPointer(event);
@@ -113,7 +119,7 @@ if (comparison && range) {
   const release = event => {
     if (pointer !== event.pointerId) return;
     pointer = undefined;
-    track('light_compare', { section_id:'atmosphere', position:Number(range.value) });
+    reportLight(pointerMethod);
   };
   range.addEventListener('pointerup', release);
   range.addEventListener('pointercancel', () => { pointer = undefined; });

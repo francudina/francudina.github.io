@@ -47,4 +47,4 @@ Launch requests send `variants`; contact inquiries send `notificationVariants` a
 
 **Deployment order:** deploy the Worker from `backend/` with `npx wrangler deploy` before publishing frontend changes that add request fields or combinations. Local edits do not deploy either service.
 
-[Analytics documentation](docs/analytics.md) describes event coverage and GA4 setup.
+[Analytics documentation](measurement/README.md) describes event coverage and GA4 setup.
