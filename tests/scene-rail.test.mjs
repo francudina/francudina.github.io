@@ -14,8 +14,8 @@ test('autoplay resumes gradually and consistently across frame rates',()=>{
 test('scene rail defers later cards and references existing colour image exports',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  const rail=html.slice(html.indexOf('<div class="night-scenes"'),html.indexOf('</div>',html.indexOf('<div class="night-scenes"')));
- assert.equal((rail.match(/<figure>/g)||[]).length,7);
- assert.equal((rail.match(/data-src="/g)||[]).length,5);
+ assert.equal((rail.match(/<figure>/g)||[]).length,15);
+ assert.equal((rail.match(/data-src="/g)||[]).length,13);
  for(const pair of ['10-olive-white-v2','11-brown-white-v2','12-white-yellow-v2']) {
   assert(rail.includes(pair));
   for(const suffix of ['.jpg','.webp','-800.webp'])assert(existsSync(new URL('../assets/lamps/lamp01/matcha-beige/scenes/'+pair+suffix,import.meta.url)));

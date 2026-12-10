@@ -79,7 +79,7 @@
 
 
 .atmosphere-section{background:var(--soft-surface)}
-.atmosphere-section .editorial-heading>p{justify-self:start;align-self:end;max-width:30ch;margin:0;text-align:left;text-wrap:pretty;line-height:1.75}
+.atmosphere-section .editorial-heading>p{align-self:end;max-width:30ch;margin:0;text-align:left;text-wrap:pretty;line-height:1.75}
 @media(max-width:960px){.atmosphere-section .editorial-heading>p{max-width:34ch}}
 @media(max-width:760px){.atmosphere-section .editorial-heading>p{margin-top:20px}}
 .light-comparison{position:relative;isolation:isolate;margin:0;aspect-ratio:16/9;overflow:hidden;border-radius:var(--photo-radius);background:#1a1b18}
@@ -254,7 +254,9 @@
 @media(max-width:600px){.lamp-gallery{grid-template-columns:minmax(0,1fr);gap:32px}}
 
 
-.photo-open:focus:not(:focus-visible),.scene-image:focus:not(:focus-visible),#lampLightbox:focus{outline:none;box-shadow:none}
+.photo-open:focus,.scene-image:focus,.touch-image-preview:focus{outline:none;box-shadow:none}
+.photo-open,.scene-image,.touch-image-preview{-webkit-tap-highlight-color:transparent}
+#sceneRail:focus:not(:focus-visible){outline:none}
 #lightRange:focus{outline:none}
 .light-comparison:has(#lightRange:focus:not(:focus-visible)) .light-handle{outline:none}
 @media(max-width:480px){.light-handle{width:25px;height:36px}.light-handle svg{width:16px;height:16px}.light-label{padding:5px 8px;font-size:12px}}
@@ -785,3 +787,10 @@
 @media(prefers-reduced-motion:reduce){.touch-image-preview .lightbox-photo-frame>img{animation:none}}
 
 .touch-image-preview .lightbox-arrow[hidden]{display:none}
+
+/* Complete lifestyle photographs before the light comparison. */
+.atmosphere-highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-bottom:36px}
+.atmosphere-highlights figure{margin:0;min-width:0}
+.atmosphere-highlights .scene-image picture{display:block}
+.atmosphere-highlights .scene-image img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
+@media(max-width:760px){.atmosphere-highlights{grid-template-columns:1fr;gap:12px;margin-bottom:24px}}
