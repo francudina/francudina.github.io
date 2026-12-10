@@ -40,7 +40,7 @@ function pagePrint(page,width,height,side){
   const ratio=Math.min(window.devicePixelRatio||1,2);
   const image=page.querySelector('img');
   const gutterStyle=getComputedStyle(page.closest('.scene-book'));
-  const key=[width,height,side,ratio,image.currentSrc||image.src,gutterStyle.getPropertyValue('--book-gutter-width')].join('|');
+  const key=[width,height,side,ratio,image.currentSrc||image.src,gutterStyle.getPropertyValue('--book-gutter-width'),document.documentElement.dataset.theme].join('|');
   const cached=pagePrints.get(page);
   if(cached?.key===key)return cached.canvas;
   // Measure visible paper in place. Hidden destinations use a direct-child
@@ -138,19 +138,19 @@ export function createSpiralCurl(page,width,height,direction,{spread=false,backP
         texcoord=uv;lighting=shade;
       }`));
     gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`
-      precision mediump float;uniform sampler2D front;uniform sampler2D back;uniform bool printedBack;
+      precision mediump float;uniform sampler2D front;uniform sampler2D back;uniform bool printedBack;uniform vec3 paperColor;
       varying vec2 texcoord;varying float lighting;
       void main(){
         vec4 paper=gl_FrontFacing?texture2D(front,texcoord):
-          (printedBack?texture2D(back,vec2(1.0-texcoord.x,texcoord.y)):vec4(.961,.941,.898,1.0));
+          (printedBack?texture2D(back,vec2(1.0-texcoord.x,texcoord.y)):vec4(paperColor,1.0));
         gl_FragColor=vec4(paper.rgb*(1.0-lighting),paper.a);
       }`));
     gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error('Page surface shader could not link');
     gl.useProgram(program);gl.frontFace(gl.CW);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
     const frontSide=spread&&direction>0?'book-right':'book-left';
-    const frontPrint=pagePrint(page,width,height,frontSide);
-    const backPrint=spread&&backPage?pagePrint(backPage,width,height,direction>0?'book-left':'book-right'):frontPrint;
+    let frontPrint=pagePrint(page,width,height,frontSide);
+    let backPrint=spread&&backPage?pagePrint(backPage,width,height,direction>0?'book-left':'book-right'):frontPrint;
     function texture(canvas,unit,name){
       const result=gl.createTexture();resources.push(['Texture',result]);gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,result);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -179,7 +179,14 @@ export function createSpiralCurl(page,width,height,direction,{spread=false,backP
     gl.uniform2f(gl.getUniformLocation(program,'padding'),padX,padY);
     gl.uniform2f(gl.getUniformLocation(program,'origin'),railRect.width/2-pageLeft,railRect.height/2-pageTop);
     gl.uniform1f(gl.getUniformLocation(program,'perspective'),parseFloat(getComputedStyle(rail).perspective)||1500);
+    const frozen=new Map();let lastProgress=0;
+    function updatePaperColor(){
+      const rgb=getComputedStyle(rail).getPropertyValue('--book-paper-rgb').trim().split(',').map(v=>Number(v)/255);
+      gl.uniform3f(gl.getUniformLocation(program,'paperColor'),...rgb);
+    }
+    updatePaperColor();
     function render(progress){
+      lastProgress=progress;
       const points=spread?spreadCurlPoints(width,height,progress,direction,columns,rows,corner):spiralCurlPoints(width,height,progress,direction,columns,rows);
       for(let row=0;row<=rows;row++)for(let col=0;col<=columns;col++){
         const i=row*(columns+1)+col,p=points[i];
@@ -198,13 +205,22 @@ export function createSpiralCurl(page,width,height,direction,{spread=false,backP
       gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,topology.length,gl.UNSIGNED_SHORT,0);
     }
     function freeze(source,side){
+      side=side||(source.classList.contains('book-right')?'book-right':'book-left');
+      frozen.set(source,side);
       const print=pagePrint(source,width,height,side|| (source.classList.contains('book-right')?'book-right':'book-left'));
       source.querySelector('.book-page-raster')?.remove();
       const flat=document.createElement('canvas');flat.className='book-page-raster';flat.setAttribute('aria-hidden','true');
       flat.width=print.width;flat.height=print.height;flat.style.width=`${width}px`;flat.style.height=`${height}px`;flat.getContext('2d').drawImage(print,0,0);source.append(flat);
     }
     function dispose(){for(const [kind,value] of resources)gl[`delete${kind}`](value);gl.getExtension('WEBGL_lose_context')?.loseContext();}
-    render(0);return {element,render,freeze,dispose};
+    function refreshTheme(){
+      frontPrint=pagePrint(page,width,height,frontSide);
+      backPrint=spread&&backPage?pagePrint(backPage,width,height,direction>0?'book-left':'book-right'):frontPrint;
+      texture(frontPrint,0,'front');texture(backPrint,1,'back');updatePaperColor();
+      for(const [source,side] of frozen)freeze(source,side);
+      render(lastProgress);
+    }
+    render(0);return {element,render,freeze,dispose,refreshTheme};
   }catch{
     for(const [kind,value] of resources)gl[`delete${kind}`](value);
     return null;

@@ -1,4 +1,4 @@
-import {createSpiralCurl} from './scene-book-curl.mjs?v=20261210-smooth-landing-173';
+import {createSpiralCurl} from './scene-book-curl.mjs?v=20261210-dark-book-175';
 
 export function bookTurnMetrics({manual,method,spread,direction,from,to,index}) {
   if(!manual)return null;
@@ -18,7 +18,7 @@ export function bookPair(index,count,spread){return [index,...(spread?[(index+1)
 export function mountSceneBook(rail) {
   const pages=[...rail.children], media=matchMedia('(min-width:761px)'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let index=0,busy=false,gesture,suppressUntil=0,wheelUntil=0;
-  let queuedTurn=0;
+  let queuedTurn=0,activeCurl=null;
   let held=false,touchCount=0,nextTurnAt=performance.now()+1350,visible=false;
   const postpone=()=>{nextTurnAt=performance.now()+1350;};
   new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);if(visible)prefetch();postpone();},{threshold:.2}).observe(rail);
@@ -57,6 +57,10 @@ export function mountSceneBook(rail) {
     if(!busy)prefetch();
   }
   paint();
+  new MutationObserver(()=>{
+    pages.forEach(p=>p.querySelector('.book-page-raster')?.remove());
+    activeCurl?.refreshTheme();
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   window.addEventListener('resize',()=>{if(!busy){pages.forEach(p=>p.querySelector('.book-page-raster')?.remove());paint();}},{passive:true});
   async function turn(direction,manual=false,method='auto'){
     if(busy){if(manual)queuedTurn={direction,method};return;}busy=true;
@@ -76,6 +80,7 @@ export function mountSceneBook(rail) {
     leaf.style.transform=spread?'rotateY(0deg)':'rotateX(0deg)';
     const corner=Math.random()<.5?'top':'bottom';
     const curl=!reduced.matches?createSpiralCurl(spread||direction>0?frontPage:backPage,width,height,direction,{spread,backPage,corner}):null;
+    activeCurl=curl;
     if(curl){
       curl.freeze(frontPage);
       if(spread)curl.freeze(backPage,direction>0?'book-left':'book-right');
@@ -132,7 +137,7 @@ export function mountSceneBook(rail) {
       requestAnimationFrame(frame);
     });
     // Commit the new spread beneath the fully landed surface in one frame.
-    index=next;paint();leaf.remove();rail.style.minHeight=previousMinHeight;busy=false;prefetch();postpone();
+    index=next;paint();leaf.remove();activeCurl=null;rail.style.minHeight=previousMinHeight;busy=false;prefetch();postpone();
     // Let the settled page paint before releasing the animation's GPU context.
     if(curl)requestAnimationFrame(()=>requestAnimationFrame(()=>curl.dispose()));
     trackBookTurn(bookTurnMetrics({manual,method,spread,direction,from:oldPair.map(i=>pages[i].querySelector('[data-scene]').dataset.scene),to:newPair.map(i=>pages[i].querySelector('[data-scene]').dataset.scene),index:next}));
