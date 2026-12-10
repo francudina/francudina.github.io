@@ -802,16 +802,16 @@
 .scene-book .scene-image img,.book-whole-leaf .scene-image img{transform:none!important;transition:none!important}
 
 /* The binding shadow belongs to each paper face, including its canvas print. */
-.scene-book{--book-gutter-width:0px;--book-gutter-deep:rgba(57,43,22,.23);--book-gutter-soft:rgba(57,43,22,.09)}
+.scene-book{--book-gutter-width:0px;--book-gutter-deep:rgba(57,43,22,.23);--book-gutter-soft:rgba(57,43,22,.09);--book-gutter-clear:rgba(57,43,22,0)}
 @media(min-width:761px){
  .scene-book{--book-gutter-width:34px}
- .scene-book.night-scenes>.book-left,.book-whole-leaf .book-paper.book-left{background:linear-gradient(270deg,var(--book-gutter-deep) 0%,var(--book-gutter-soft) 36%,rgba(57,43,22,0) 100%) right top/var(--book-gutter-width) 100% no-repeat,var(--book-paper)}
- .scene-book.night-scenes>.book-right,.book-whole-leaf .book-paper.book-right{background:linear-gradient(90deg,var(--book-gutter-deep) 0%,var(--book-gutter-soft) 36%,rgba(57,43,22,0) 100%) left top/var(--book-gutter-width) 100% no-repeat,var(--book-paper)}
+ .scene-book.night-scenes>.book-left,.book-whole-leaf .book-paper.book-left{background:linear-gradient(270deg,var(--book-gutter-deep) 0%,var(--book-gutter-soft) 36%,var(--book-gutter-clear) 100%) right top/var(--book-gutter-width) 100% no-repeat,var(--book-paper)}
+ .scene-book.night-scenes>.book-right,.book-whole-leaf .book-paper.book-right{background:linear-gradient(90deg,var(--book-gutter-deep) 0%,var(--book-gutter-soft) 36%,var(--book-gutter-clear) 100%) left top/var(--book-gutter-width) 100% no-repeat,var(--book-paper)}
 }
 
 /* Warm charcoal paper and brushed metal binding in dark mode. */
 .scene-book{--book-paper-rgb:245,240,229}
-[data-theme=dark] .scene-book.night-scenes{--book-paper:#30332d;--book-paper-rgb:48,51,45;--book-gutter-deep:rgba(0,0,0,.4);--book-gutter-soft:rgba(0,0,0,.16);background:#4b5043;box-shadow:-1px 1px 0 #626655,1px 1px 0 #626655,0 12px 28px #0005}
+[data-theme=dark] .scene-book.night-scenes{--book-paper:#30332d;--book-paper-rgb:48,51,45;--book-gutter-deep:rgba(0,0,0,.4);--book-gutter-soft:rgba(0,0,0,.16);--book-gutter-clear:rgba(0,0,0,0);background:#4b5043;box-shadow:-1px 1px 0 #626655,1px 1px 0 #626655,0 12px 28px #0005}
 [data-theme=dark] .scene-book:before{background:linear-gradient(90deg,#55594c 0,#383c33 1px,#606451 2px,#383c33 3px,transparent 5px,transparent calc(100% - 5px),#383c33 calc(100% - 3px),#606451 calc(100% - 2px),#383c33 calc(100% - 1px),#55594c 100%)}
 [data-theme=dark] .scene-book figcaption,[data-theme=dark] .book-whole-leaf .book-paper figcaption{color:#e4dfd1}
 [data-theme=dark] .scene-book figcaption>span,[data-theme=dark] .book-whole-leaf .book-paper figcaption>span{color:#e4dfd1}
@@ -823,3 +823,9 @@
 [data-theme=dark] .scene-book-spiral path:nth-of-type(2){stroke:#a0a795}
 [data-theme=dark] .scene-book-spiral path:nth-of-type(3){stroke:#d0d5c4}
 [data-theme=dark] .scene-book-spiral path:nth-of-type(4){stroke:#b8bfaa}
+
+/* Keep dark paper's resting gutter identical to the baked turning surface. */
+@media(min-width:761px){
+ [data-theme=dark] .scene-book.night-scenes>.book-left,[data-theme=dark] .book-whole-leaf .book-paper.book-left{background:linear-gradient(270deg,var(--book-gutter-deep) 0%,var(--book-gutter-soft) 36%,var(--book-gutter-clear) 100%) right top/var(--book-gutter-width) 100% no-repeat,var(--book-paper)}
+ [data-theme=dark] .scene-book.night-scenes>.book-right,[data-theme=dark] .book-whole-leaf .book-paper.book-right{background:linear-gradient(90deg,var(--book-gutter-deep) 0%,var(--book-gutter-soft) 36%,var(--book-gutter-clear) 100%) left top/var(--book-gutter-width) 100% no-repeat,var(--book-paper)}
+}

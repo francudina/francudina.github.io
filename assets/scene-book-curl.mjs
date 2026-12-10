@@ -66,7 +66,7 @@ function pagePrint(page,width,height,side){
       const gradient=ctx.createLinearGradient(left?width:0,0,left?width-gutter:gutter,0);
       gradient.addColorStop(0,style.getPropertyValue('--book-gutter-deep').trim());
       gradient.addColorStop(.36,style.getPropertyValue('--book-gutter-soft').trim());
-      gradient.addColorStop(1,'rgba(57,43,22,0)');
+      gradient.addColorStop(1,style.getPropertyValue('--book-gutter-clear').trim());
       ctx.fillStyle=gradient;ctx.fillRect(left?width-gutter:0,0,gutter,height);
     }
     const photo=copy.querySelector('.scene-image'),rect=photo.getBoundingClientRect();

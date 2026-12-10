@@ -1,4 +1,4 @@
-import {createSpiralCurl} from './scene-book-curl.mjs?v=20261210-dark-book-175';
+import {createSpiralCurl} from './scene-book-curl.mjs?v=20261210-dark-gutter-176';
 
 export function bookTurnMetrics({manual,method,spread,direction,from,to,index}) {
   if(!manual)return null;
