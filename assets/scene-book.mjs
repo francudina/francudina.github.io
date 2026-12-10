@@ -1,3 +1,5 @@
+import {createSpiralCurl} from './scene-book-curl.mjs?v=20261210-smooth-landing-173';
+
 export function bookTurnMetrics({manual,method,spread,direction,from,to,index}) {
   if(!manual)return null;
   return {section_id:'atmosphere',link_location:'scene_book',method,
@@ -16,7 +18,7 @@ export function bookPair(index,count,spread){return [index,...(spread?[(index+1)
 export function mountSceneBook(rail) {
   const pages=[...rail.children], media=matchMedia('(min-width:761px)'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let index=0,busy=false,gesture,suppressUntil=0,wheelUntil=0;
-  let finishRequested=false,queuedTurn=0;
+  let queuedTurn=0;
   let held=false,touchCount=0,nextTurnAt=performance.now()+1350,visible=false;
   const postpone=()=>{nextTurnAt=performance.now()+1350;};
   new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);if(visible)prefetch();postpone();},{threshold:.2}).observe(rail);
@@ -54,13 +56,15 @@ export function mountSceneBook(rail) {
     pair.forEach(i=>hydrate(pages[i]));
     if(!busy)prefetch();
   }
-  paint();media.addEventListener('change',()=>{if(!busy)paint();});
+  paint();
+  window.addEventListener('resize',()=>{if(!busy){pages.forEach(p=>p.querySelector('.book-page-raster')?.remove());paint();}},{passive:true});
   async function turn(direction,manual=false,method='auto'){
-    if(busy){if(manual){queuedTurn={direction,method};finishRequested=true;}return;}busy=true;finishRequested=false;
+    if(busy){if(manual)queuedTurn={direction,method};return;}busy=true;
     const spread=media.matches,step=spread?2:1,next=(index+direction*step+pages.length)%pages.length;
     const oldPair=visiblePair(index),newPair=visiblePair(next);
     for(const i of newPair){hydrate(pages[i]);pages[i].querySelector('img').loading='eager';}
-    await Promise.all(newPair.map(i=>pages[i].querySelector('img').decode().catch(()=>{})));
+    await Promise.all([...new Set([...oldPair,...newPair])].map(i=>pages[i].querySelector('img').decode().catch(()=>{})));
+    if(document.fonts)await document.fonts.ready;
     const frontPage=pages[direction>0&&spread?oldPair[1]:oldPair[0]];
     const backPage=pages[spread?(direction>0?newPair[0]:newPair[1]):next];
     const rect=frontPage.getBoundingClientRect(),width=rect.width,height=rect.height;
@@ -69,47 +73,68 @@ export function mountSceneBook(rail) {
     leaf.style.cssText=`width:${width}px;height:${height}px;left:${rect.left-bookRect.left}px;top:${rect.top-bookRect.top}px;transform-origin:${spread?(direction>0?'left center':'right center'):'center top'};`;
     const front=document.createElement('div');front.className='book-whole-front';
     const back=document.createElement('div');back.className='book-whole-back';
-    for(const [surface,page] of [[front,frontPage],[back,backPage]]){
-      if(!spread && surface===back)continue;
-      const content=page.cloneNode(true);
-      content.hidden=false;content.inert=true;
-      content.className='book-paper '+(surface===front?(direction>0?'book-right':'book-left'):(direction>0?'book-left':'book-right'));
-      content.style.cssText=`width:${width}px;height:${height}px;margin:0;`;
-      content.querySelectorAll('a').forEach(n=>n.tabIndex=-1);
-      surface.append(content);
-    }
     leaf.style.transform=spread?'rotateY(0deg)':'rotateX(0deg)';
-    leaf.append(front,back);
+    const corner=Math.random()<.5?'top':'bottom';
+    const curl=!reduced.matches?createSpiralCurl(spread||direction>0?frontPage:backPage,width,height,direction,{spread,backPage,corner}):null;
+    if(curl){
+      curl.freeze(frontPage);
+      if(spread)curl.freeze(backPage,direction>0?'book-left':'book-right');
+      else curl.freeze(backPage,'book-left');
+      curl.render(spread||direction>0?0:1);leaf.style.zIndex=spread||direction>0?'8':'0';
+      leaf.classList.add('book-curl-leaf');leaf.append(curl.element);
+    }else{
+      // A context unavailable on this device still gets a complete printed sheet.
+      for(const [surface,page] of [[front,frontPage],[back,backPage]]){
+        const content=page.cloneNode(true);content.hidden=false;content.inert=true;
+        content.className='book-paper '+(surface===front?(spread&&direction>0?'book-right':'book-left'):(direction>0?'book-left':'book-right'));
+        content.style.cssText=`width:${width}px;height:${height}px;margin:0;`;
+        content.querySelectorAll('a').forEach(n=>n.tabIndex=-1);surface.append(content);
+      }
+      leaf.append(front,back);
+    }
     const previousMinHeight=rail.style.minHeight;
     rail.style.minHeight=`${rail.getBoundingClientRect().height}px`;
     rail.append(leaf);
     // Composite the outgoing sheet before changing the page beneath it.
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-    // Underneath the turning sheet, keep the old stationary side until the
-    // printed reverse lands. No content replacement on the turning sheet.
-    const stationary=spread?pages[direction>0?oldPair[0]:oldPair[1]]:null;
-    index=next;paint();
-    if(stationary && !newPair.includes(pages.indexOf(stationary))){stationary.hidden=false;stationary.classList.add('book-stationary',direction>0?'book-left':'book-right');}
+    // Keep the destination-side figure completely untouched until landing.
+    // Only reveal the new sheet beneath the outgoing side; do not paint the
+    // incoming spread over the old stationary photograph during the turn.
+    if(spread){
+      const revealed=pages[direction>0?newPair[1]:newPair[0]];
+      frontPage.hidden=true;frontPage.inert=true;
+      revealed.classList.toggle('book-left',direction<0);
+      revealed.classList.toggle('book-right',direction>0);
+      revealed.hidden=false;revealed.inert=true;
+    }else if(direction>0){
+      frontPage.hidden=true;frontPage.inert=true;
+      backPage.classList.add('book-left');backPage.classList.remove('book-right');
+      backPage.hidden=false;backPage.inert=true;
+    }
     const duration=reduced.matches?0:manual?(spread?650:900):(spread?1150:1650);
     await new Promise(resolve=>{
       let start;
       function frame(now){
         start??=now;
-        const t=finishRequested?1:duration?Math.min(1,(now-start)/duration):1;
+        const t=duration?Math.min(1,(now-start)/duration):1;
         const eased=t*t*(3-2*t),angle=eased*(spread?180:360),fold=Math.abs(Math.sin(eased*Math.PI*(spread?1:2)));
-        leaf.style.transform=spread?`rotateY(${direction>0?-angle:angle}deg)`:`rotateX(${direction>0?angle:-angle}deg)`;
+        if(curl)curl.render(spread||direction>0?t:1-t);
+        else leaf.style.transform=spread?`rotateY(${direction>0?-angle:angle}deg)`:`rotateX(${direction>0?angle:-angle}deg)`;
         // After crossing the binding, the sheet completes its turn behind the book.
-        if(!spread)leaf.style.zIndex=angle>180?'0':'8';
+        if(!spread)leaf.style.zIndex=(direction>0?angle>180:angle<180)?'0':'8';
         // Shading belongs to each paper face, including the newly revealed page.
         front.style.setProperty('--fold-shade',String(fold*.12));
         back.style.setProperty('--fold-shade',String(fold*.12));
-        leaf.style.boxShadow=`${(direction>0?-1:1)*fold*14}px ${fold*8}px ${fold*22}px rgba(40,30,15,${fold*.23})`;
+        if(!curl)leaf.style.boxShadow=`${(direction>0?-1:1)*fold*14}px ${fold*8}px ${fold*22}px rgba(40,30,15,${fold*.23})`;
         // The stationary page stays underneath until the turning sheet lands.
         if(t<1)requestAnimationFrame(frame);else resolve();
       }
       requestAnimationFrame(frame);
     });
-    leaf.remove();rail.style.minHeight=previousMinHeight;if(stationary)stationary.classList.remove('book-stationary');busy=false;paint();postpone();
+    // Commit the new spread beneath the fully landed surface in one frame.
+    index=next;paint();leaf.remove();rail.style.minHeight=previousMinHeight;busy=false;prefetch();postpone();
+    // Let the settled page paint before releasing the animation's GPU context.
+    if(curl)requestAnimationFrame(()=>requestAnimationFrame(()=>curl.dispose()));
     trackBookTurn(bookTurnMetrics({manual,method,spread,direction,from:oldPair.map(i=>pages[i].querySelector('[data-scene]').dataset.scene),to:newPair.map(i=>pages[i].querySelector('[data-scene]').dataset.scene),index:next}));
     if(queuedTurn){const pending=queuedTurn;queuedTurn=0;turn(pending.direction,true,pending.method);}
   }
