@@ -35,8 +35,9 @@ if (heroPhoto) {
     if (!heroPhoto.naturalWidth || !heroPhoto.naturalHeight) return;
     const renderedHeight = Math.max(frame.clientHeight, frame.clientWidth * heroPhoto.naturalHeight / heroPhoto.naturalWidth);
     // Apply the source offset once, keeping the original photograph intact.
-    const offset = Math.min(renderedHeight / 6, Math.max(0, renderedHeight - frame.clientHeight));
-    heroPhoto.style.objectPosition = `50% ${-offset}px`;
+    const offset = Math.min(renderedHeight * 0.25, Math.max(0, renderedHeight - frame.clientHeight));
+    const horizontalPosition = window.matchMedia('(max-width:760px)').matches ? 'calc(50% + 15vw)' : '50%';
+    heroPhoto.style.objectPosition = `${horizontalPosition} ${-offset}px`;
     nextPhoto.style.objectPosition = heroPhoto.style.objectPosition;
   };
   const startHero = async () => {
