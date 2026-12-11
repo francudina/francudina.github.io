@@ -283,7 +283,7 @@ function updateNotificationList() {
   $('#notificationListCount').textContent = String(notificationIds.size);
   const clear = $('#clearNotificationList');
   if (clear) clear.disabled = notificationRequestBusy;
-  $('#notificationSelectionStatus').innerHTML = `${selected.length ? 'Add more combinations above or choose rows in ' : 'Add a combination above or choose rows in '}<a href="#allLampColours" data-open-all-colours>See All</a>.`;
+  $('#notificationSelectionStatus').innerHTML = `${selected.length ? 'Add more combinations above or choose rows in ' : 'Add a combination above or choose rows in '}<a href="#allLampColours" data-open-all-colours>Check All Color Options</a>.`;
 }
 document.querySelectorAll('[data-add-current]').forEach(button => button.addEventListener('click', event => {
   toggleNotification(currentVariant, event.currentTarget);
@@ -479,7 +479,7 @@ function setAllColoursOpen(open, location = 'gallery_toolbar') {
   if (open && !allColoursRendered) renderAllColours();
   allColoursPanel.hidden = !open;
   seeAllButton.setAttribute('aria-expanded', String(open));
-  seeAllButton.innerHTML = open ? 'Show Less <span aria-hidden="true">↑</span>' : 'See All <span aria-hidden="true">↓</span>';
+  seeAllButton.innerHTML = open ? 'Show Less <span aria-hidden="true">↑</span>' : 'Check All Color Options <span aria-hidden="true">↓</span>';
   if (open && !motion.matches) allColoursPanel.animate([{ opacity:0 }, { opacity:1 }], { duration:250, easing:'ease-out' });
   if (open) requestAnimationFrame(() => {
     allColoursPanel.querySelector('.variant-row')?.scrollIntoView({ behavior:motion.matches ? 'instant' : 'smooth', block:'start' });
