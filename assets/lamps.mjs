@@ -1,5 +1,5 @@
 import { lampNotificationStorageKey, loadLampNotifications, saveLampNotifications, onLampNotificationsChange } from './lamp-notification-store.mjs?v=20261208-list-sync-85';
-import { lampVariants } from './lamp-variants.mjs?v=20261211-morandigreen-white';
+import { lampVariants } from './lamp-variants.mjs?v=20261211-bluetransparent-white';
 import { createInquirySender, loadTurnstile } from './mail-client.mjs?v=20261209-mail-diagnostics';
 import { createInquiryTracker } from './inquiry-analytics.mjs?v=20261209-mail-diagnostics';
 import { inquiryEndpoint, turnstileSiteKey } from './site-config.mjs';
@@ -128,10 +128,10 @@ if (comparison && range) {
 }
 
 let currentVariant = lampVariants[0];
-const colourNames = { matcha:'Matcha Green', morandigreen:'Morandi Green', olive:'Olive Green', brown:'Brown', white:'White', beige:'Beige', yellow:'Yellow' };
+const colourNames = { matcha:'Matcha Green', morandigreen:'Morandi Green', bluetransparent:'Blue Transparent', olive:'Olive Green', brown:'Brown', white:'White', beige:'Beige', yellow:'Yellow' };
 const variantSelect = $('#launchVariant');
 const photoTemplate = $('#lampGallery .lamp-photo')?.cloneNode(true);
-const colourValues = { matcha:'#9da879', morandigreen:'#315b59', olive:'#555c38', brown:'#695044', white:'#f4f1e9', beige:'#d9c5a1', yellow:'#f1cf4d' };
+const colourValues = { matcha:'#9da879', morandigreen:'#315b59', bluetransparent:'#397ab8', olive:'#555c38', brown:'#695044', white:'#f4f1e9', beige:'#d9c5a1', yellow:'#f1cf4d' };
 const notificationStorageKey = lampNotificationStorageKey;
 let notificationIds = new Set();
 let notificationListEdited = false;

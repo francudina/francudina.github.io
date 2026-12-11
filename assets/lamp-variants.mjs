@@ -26,6 +26,31 @@ export const lampVariants = [
     ]
   },
   {
+    "id": "bluetransparent-white",
+    "base": "bluetransparent",
+    "shade": "white",
+    "dimensions": [
+      {
+        "width": 1600,
+        "height": 2000
+      },
+      {
+        "width": 1600,
+        "height": 2000
+      },
+      {
+        "width": 1600,
+        "height": 2000
+      }
+    ],
+    "label": "Blue Transparent base / White shade",
+    "images": [
+      "/assets/lamps/lamp01/bluetransparent-white/web/1.jpg",
+      "/assets/lamps/lamp01/bluetransparent-white/web/2.jpg",
+      "/assets/lamps/lamp01/bluetransparent-white/web/3.jpg"
+    ]
+  },
+  {
     "id": "brown-beige",
     "base": "brown",
     "shade": "beige",

@@ -829,3 +829,26 @@
  [data-theme=dark] .scene-book.night-scenes>.book-left,[data-theme=dark] .book-whole-leaf .book-paper.book-left{background:linear-gradient(270deg,var(--book-gutter-deep) 0%,var(--book-gutter-soft) 36%,var(--book-gutter-clear) 100%) right top/var(--book-gutter-width) 100% no-repeat,var(--book-paper)}
  [data-theme=dark] .scene-book.night-scenes>.book-right,[data-theme=dark] .book-whole-leaf .book-paper.book-right{background:linear-gradient(90deg,var(--book-gutter-deep) 0%,var(--book-gutter-soft) 36%,var(--book-gutter-clear) 100%) left top/var(--book-gutter-width) 100% no-repeat,var(--book-paper)}
 }
+
+/* Stack colour groups only on narrow screens. */
+@media(max-width:600px){
+.gallery-toolbar .lamp-colours>.colour-picker,
+.launch-colour-controls>.colour-picker{
+ width:min(100%,420px);
+ max-width:100%;
+ grid-template-columns:minmax(0,1fr);
+ row-gap:16px;
+ column-gap:0;
+}
+.gallery-toolbar .colour-picker .swatch-group,
+.launch-colour-controls .colour-picker .swatch-group{
+ min-width:0;
+ width:100%;
+}
+.gallery-toolbar .colour-picker .colour-swatches,
+.launch-colour-controls .colour-picker .colour-swatches{
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:6px;
+}
+}
