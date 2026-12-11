@@ -126,6 +126,31 @@ export const lampVariants = [
     ]
   },
   {
+    "id": "morandigreen-white",
+    "base": "morandigreen",
+    "shade": "white",
+    "dimensions": [
+      {
+        "width": 1600,
+        "height": 2000
+      },
+      {
+        "width": 1600,
+        "height": 2000
+      },
+      {
+        "width": 1600,
+        "height": 2000
+      }
+    ],
+    "label": "Morandi Green base / White shade",
+    "images": [
+      "/assets/lamps/lamp01/morandigreen-white/web/1.jpg",
+      "/assets/lamps/lamp01/morandigreen-white/web/2.jpg",
+      "/assets/lamps/lamp01/morandigreen-white/web/3.jpg"
+    ]
+  },
+  {
     "id": "olive-white",
     "base": "olive",
     "shade": "white",
