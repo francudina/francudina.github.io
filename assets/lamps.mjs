@@ -34,8 +34,8 @@ if (heroPhoto) {
   const positionHero = () => {
     if (!heroPhoto.naturalWidth || !heroPhoto.naturalHeight) return;
     const renderedHeight = Math.max(frame.clientHeight, frame.clientWidth * heroPhoto.naturalHeight / heroPhoto.naturalWidth);
-    // Start one eighth into the source where there is room to crop vertically.
-    const offset = Math.min(renderedHeight / 8, Math.max(0, renderedHeight - frame.clientHeight));
+    // Apply the source offset once, keeping the original photograph intact.
+    const offset = Math.min(renderedHeight / 6, Math.max(0, renderedHeight - frame.clientHeight));
     heroPhoto.style.objectPosition = `50% ${-offset}px`;
     nextPhoto.style.objectPosition = heroPhoto.style.objectPosition;
   };
