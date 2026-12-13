@@ -852,3 +852,11 @@
  gap:6px;
 }
 }
+
+.gallery-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.gallery-bottom>.see-all-button{align-self:center}
+.overview-collapse-row{display:flex;justify-content:flex-end;margin:20px 0}
+.overview-collapse{animation:explore-bounce 2.4s ease-in-out infinite;will-change:transform}
+@media(prefers-reduced-motion:reduce){.overview-collapse{animation:none;will-change:auto}}
+
+.see-all-button[hidden]{display:none}

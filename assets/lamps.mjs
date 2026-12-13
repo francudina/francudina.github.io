@@ -479,14 +479,29 @@ function setAllColoursOpen(open, location = 'gallery_toolbar') {
   if (open && !allColoursRendered) renderAllColours();
   allColoursPanel.hidden = !open;
   seeAllButton.setAttribute('aria-expanded', String(open));
-  seeAllButton.innerHTML = open ? 'Show Less <span aria-hidden="true">↑</span>' : 'Check All Color Options <span aria-hidden="true">↓</span>';
+  seeAllButton.hidden = open;
+  seeAllButton.ownerDocument?.querySelectorAll('[data-overview-toggle]').forEach(button => {
+    button.setAttribute('aria-expanded', String(open));
+    button.hidden = open;
+  });
   if (open && !motion.matches) allColoursPanel.animate([{ opacity:0 }, { opacity:1 }], { duration:250, easing:'ease-out' });
   if (open) requestAnimationFrame(() => {
-    allColoursPanel.querySelector('.variant-row')?.scrollIntoView({ behavior:motion.matches ? 'instant' : 'smooth', block:'start' });
+    allColoursPanel.querySelector('.overview-collapse-row')?.scrollIntoView({ behavior:motion.matches ? 'instant' : 'smooth', block:'start' });
   });
 }
 
-seeAllButton?.addEventListener('click', () => setAllColoursOpen(seeAllButton.getAttribute('aria-expanded') !== 'true'));
+seeAllButton?.addEventListener('click', () => setAllColoursOpen(true));
+document.querySelectorAll('[data-overview-toggle]').forEach(button => {
+  button.addEventListener('click', () => setAllColoursOpen(true, 'gallery_bottom'));
+});
+document.querySelectorAll('[data-collapse-colours]').forEach(button => {
+  button.addEventListener('click', () => {
+    setAllColoursOpen(false, 'overview_collapse');
+    const target = document.querySelector('.gallery-toolbar .colour-picker');
+    target?.scrollIntoView({ behavior:motion.matches ? 'instant' : 'smooth', block:'center' });
+    target?.querySelector('[data-colour-part]')?.focus({ preventScroll:true });
+  });
+});
 $('#notificationSelectionStatus')?.addEventListener('click', event => {
   const link = event.target.closest('[data-open-all-colours]');
   if (!link) return;
