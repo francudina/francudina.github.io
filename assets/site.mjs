@@ -1,4 +1,4 @@
-import { lampVariants } from './lamp-variants.mjs?v=20261211-bluetransparent-white';
+import { lampVariants } from './lamp-variants.mjs?v=20261213-purple-overview-2';
 import { loadLampNotifications, saveLampNotifications, onLampNotificationsChange, lampNotificationLines } from './lamp-notification-store.mjs?v=20261208-list-sync-85';
 import { mountSiteHeader } from './site-header.mjs?v=20261208-nav-trim-81';
 import { mountSiteFooter } from './site-footer.mjs?v=20261208-nav-trim-81';

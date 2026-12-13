@@ -176,6 +176,31 @@ export const lampVariants = [
     ]
   },
   {
+    "id": "morandipurple-white",
+    "base": "morandipurple",
+    "shade": "white",
+    "dimensions": [
+      {
+        "width": 1600,
+        "height": 2000
+      },
+      {
+        "width": 1600,
+        "height": 2000
+      },
+      {
+        "width": 1600,
+        "height": 2000
+      }
+    ],
+    "label": "Morandi Purple base / White shade",
+    "images": [
+      "/assets/lamps/lamp01/morandipurple-white/web/1.jpg",
+      "/assets/lamps/lamp01/morandipurple-white/web/2.jpg",
+      "/assets/lamps/lamp01/morandipurple-white/web/3.jpg"
+    ]
+  },
+  {
     "id": "olive-white",
     "base": "olive",
     "shade": "white",

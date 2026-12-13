@@ -326,7 +326,7 @@
 .colour-swatch[data-compatible="true"]{border-color:var(--line)}
 .colour-swatch[aria-pressed="true"]{border-color:var(--ink);background:var(--accent-bg)}
 .colour-swatch[data-compatible="false"],.colour-swatch[data-compatible="false"]:hover{opacity:1;border-color:var(--line);border-style:dashed}
-.colour-swatch[data-compatible="false"]>span{opacity:.22}
+.colour-swatch[data-compatible="false"]>span{opacity:.65}
 .colour-swatch[data-compatible="false"]::before{content:"";position:absolute;z-index:1;width:80%;height:2px;background:var(--ink);transform:rotate(-45deg);border-radius:2px;box-shadow:0 0 0 2px var(--bg)}
 .colour-picker .swatch-hint{flex-basis:100%;margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
 .lamp-colours .colour-picker{row-gap:12px}
@@ -860,3 +860,16 @@
 @media(prefers-reduced-motion:reduce){.overview-collapse{animation:none;will-change:auto}}
 
 .see-all-button[hidden]{display:none}
+
+/* Use the available mobile width with at most five larger colours per row. */
+@media(max-width:760px){
+ .gallery-toolbar .lamp-colours>.colour-picker,
+ .launch-colour-controls>.colour-picker{width:100%;max-width:100%;grid-template-columns:minmax(0,1fr);justify-self:stretch;row-gap:16px}
+ .launch-colour-controls{width:100%;grid-template-columns:minmax(0,1fr) auto}
+ .gallery-toolbar .colour-picker .colour-swatches,
+ .launch-colour-controls .colour-picker .colour-swatches{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%;max-width:270px;margin-inline:auto}
+ .gallery-toolbar .colour-picker .colour-swatch,
+ .launch-colour-controls .colour-picker .colour-swatch{display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:0 0 46px;width:46px;min-width:46px;max-width:46px;height:46px;min-height:46px;max-height:46px;padding:5px;border-radius:50%}
+ .gallery-toolbar .colour-picker .colour-swatch>span,
+ .launch-colour-controls .colour-picker .colour-swatch>span{display:block;flex:0 0 34px;width:34px;height:34px;border-radius:50%}
+}
