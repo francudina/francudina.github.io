@@ -134,17 +134,15 @@ const photoTemplate = $('#lampGallery .lamp-photo')?.cloneNode(true);
 const colourValues = { matcha:'#9da879', morandigreen:'#315b59', morandipurple:'#865c70', bluetransparent:'#397ab8', olive:'#555c38', brown:'#695044', white:'#f4f1e9', beige:'#d9c5a1', yellow:'#f1cf4d' };
 const notificationStorageKey = lampNotificationStorageKey;
 let notificationIds = new Set();
-let notificationListEdited = false;
 let notificationRequestBusy = false;
 try {
   const saved = loadLampNotifications();
   if (Array.isArray(saved)) {
     notificationIds = new Set(saved.filter(id => lampVariants.some(v => v.id === id)));
-    notificationListEdited = true;
   }
 } catch { /* Notification selection also works without storage. */ }
 function selectedNotificationVariants() {
-  return notificationListEdited ? [...notificationIds].reverse().map(id => lampVariants.find(v => v.id === id)).filter(Boolean) : [currentVariant];
+  return [...notificationIds].reverse().map(id => lampVariants.find(v => v.id === id)).filter(Boolean);
 }
 function saveNotificationList() {
   saveLampNotifications([...notificationIds]);
@@ -225,7 +223,6 @@ function toggleNotification(variant, source) {
   if (notificationRequestBusy) return;
   const origin = notificationFlightOrigin(source);
   const added = !notificationIds.has(variant.id);
-  notificationListEdited = true;
   if (added) notificationIds.add(variant.id);
   else notificationIds.delete(variant.id);
   if (!added && !notificationIds.size) animateNotificationExit(origin);
@@ -260,7 +257,6 @@ function updateNotificationList() {
       remove.type = 'button'; remove.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
       remove.setAttribute('aria-label', `Remove ${variant.label} from notification list`);
       remove.addEventListener('click', () => {
-        if (!notificationListEdited) notificationIds = new Set(selected.map(v => v.id));
         toggleNotification(variant, remove);
       });
       item.append(photo, label, remove);
@@ -296,7 +292,6 @@ function clearNotificationList(event) {
   animateNotificationExit(origin);
   if (removed.length) track('lamp_notification_clear', { link_location:event?.currentTarget?.id === 'clearLaunchCombinations' ? 'launch_form' : 'notification_bar', item_count:removed.length });
   notificationIds.clear();
-  notificationListEdited = true;
   saveNotificationList();
   updateNotificationList();
   removed.forEach((variant, i) => animateNotificationColours(variant, false, origin, i));
@@ -304,7 +299,6 @@ function clearNotificationList(event) {
 }
 $('#clearNotificationList')?.addEventListener('click', clearNotificationList);
 $('#clearLaunchCombinations')?.addEventListener('click', event => {
-  if (!notificationListEdited) notificationIds = new Set(selectedNotificationVariants().map(v => v.id));
   clearNotificationList(event);
   $('#addCurrentCombination')?.focus({ preventScroll:true });
 });
@@ -566,7 +560,6 @@ if (gallery) {
 onLampNotificationsChange(ids => {
   if (JSON.stringify([...notificationIds]) === JSON.stringify(ids)) return;
   notificationIds = new Set(ids);
-  notificationListEdited = true;
   updateNotificationList();
 });
 
@@ -661,7 +654,6 @@ if (form) {
       $('#launchSuccess>p').textContent = `Thank you. We’ll email you when Lamp 01 is available in your chosen combinations: ${payload.variants.map(id => lampVariants.find(v => v.id === id).label).join('; ')}.`;
       $('#launchSuccessTitle').focus();
       notificationIds = new Set((loadLampNotifications() || []).filter(id => !payload.variants.includes(id)));
-      notificationListEdited = true;
       saveNotificationList();
       updateNotificationList();
       // Keep the receipt visible briefly, then allow a follow-up message.
@@ -679,7 +671,6 @@ if (form) {
         // Restore the submitted colours for a follow-up unless new choices were made.
         if (!(loadLampNotifications() || []).length) {
           notificationIds = new Set(payload.variants);
-          notificationListEdited = true;
           saveNotificationList();
         }
         updateNotificationList();
